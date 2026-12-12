@@ -1,4 +1,4 @@
-name: EnBlocks - iOS App Store (AdMob SDK) Release
+name: EnBlocks - iOS App Store (free SDK) Release
 
 on:
   workflow_dispatch:
