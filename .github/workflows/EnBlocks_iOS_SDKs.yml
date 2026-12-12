@@ -31,13 +31,6 @@ jobs:
       APP_NAME: ${{ vars.APP_NAME }}
       XCODE_SCHEME: ${{ vars.XCODE_SCHEME }}
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
-      ADMOB_APP_OPEN_AD_ID: ${{ secrets.ADMOB_APP_OPEN_AD_ID }}
-      ADMOB_BANNER_AD_ID: ${{ secrets.ADMOB_BANNER_AD_ID }}
-      ADMOB_INTERSTITIAL_AD_ID: ${{ secrets.ADMOB_INTERSTITIAL_AD_ID }}
-      ADMOB_NATIVE_ADVANCED_AD_ID: ${{ secrets.ADMOB_NATIVE_ADVANCED_AD_ID }}
-      ADMOB_REWARDED_AD_ID: ${{ secrets.ADMOB_REWARDED_AD_ID }}
-      ADMOB_REWARDED_INTERSTITIAL_AD_ID: ${{ secrets.ADMOB_REWARDED_INTERSTITIAL_AD_ID }}
       APPLE_CERTIFICATE_P12: ${{ secrets.APPLE_CERTIFICATE_P12 }}
       APPLE_CERTIFICATE_PASS: ${{ secrets.APPLE_CERTIFICATE_PASS }}
       KEYCHAIN_PASSWORD: temporary-${{ github.run_id }}
@@ -133,10 +126,6 @@ jobs:
           : "${APPLE_TEAM_ID:?Missing APPLE_TEAM_ID}"
           : "${BUNDLE_ID:?Missing BUNDLE_ID}"
           : "${XCODE_SCHEME:?Missing XCODE_SCHEME}"
-          : "${ADMOB_APP_ID:?Missing ADMOB_APP_ID}"
-          : "${ADMOB_BANNER_AD_ID:?Missing ADMOB_BANNER_AD_ID}"
-          : "${ADMOB_INTERSTITIAL_AD_ID:?Missing ADMOB_INTERSTITIAL_AD_ID}"
-          : "${ADMOB_REWARDED_AD_ID:?Missing ADMOB_REWARDED_AD_ID}"
 
       - name: Validate project structure
         shell: bash
@@ -192,110 +181,6 @@ jobs:
           echo "::error::npm ci failed after 3 attempts."
           exit 1
 
-      - name: Patch AdMob consent code for current UMP Swift API
-        working-directory: ${{ env.TARGET_DIR }}
-        shell: bash
-        run: |
-          set -Eeuo pipefail
-
-          consent_file="node_modules/@capacitor-community/admob/ios/Plugin/Consent/ConsentExecutor.swift"
-          test -f "$consent_file"
-
-          cat > "$consent_file" <<'SWIFT'
-          import Foundation
-          import Capacitor
-          import GoogleMobileAds
-          import UserMessagingPlatform
-
-          class ConsentExecutor: NSObject {
-              public weak var plugin: AdMob?
-
-              func requestConsentInfo(
-                  _ call: CAPPluginCall,
-                  _ debugGeography: Int,
-                  _ testDeviceIdentifiers: [String],
-                  _ tagForUnderAgeOfConsent: Bool
-              ) {
-                  Task { @MainActor in
-                      let parameters = RequestParameters()
-                      let debugSettings = DebugSettings()
-
-                      debugSettings.geography =
-                          DebugGeography(rawValue: debugGeography) ?? .disabled
-                      debugSettings.testDeviceIdentifiers = testDeviceIdentifiers
-
-                      parameters.debugSettings = debugSettings
-                      parameters.isTaggedForUnderAgeOfConsent = tagForUnderAgeOfConsent
-
-                      do {
-                          try await ConsentInformation.shared
-                              .requestConsentInfoUpdate(with: parameters)
-
-                          let information = ConsentInformation.shared
-                          call.resolve([
-                              "status": self.getConsentStatusString(information.consentStatus),
-                              "isConsentFormAvailable":
-                                  information.formStatus == FormStatus.available
-                          ])
-                      } catch {
-                          call.reject("Request consent info failed: \(error.localizedDescription)")
-                      }
-                  }
-              }
-
-              func showConsentForm(_ call: CAPPluginCall) {
-                  Task { @MainActor in
-                      guard let rootViewController = self.plugin?.getRootVC() else {
-                          call.reject("No ViewController")
-                          return
-                      }
-
-                      let information = ConsentInformation.shared
-
-                      guard information.formStatus == FormStatus.available else {
-                          call.reject("Consent Form not available")
-                          return
-                      }
-
-                      do {
-                          if information.consentStatus == ConsentStatus.required {
-                              let form = try await ConsentForm.load()
-                              try await form.present(from: rootViewController)
-                          }
-
-                          call.resolve([
-                              "status": self.getConsentStatusString(
-                                  ConsentInformation.shared.consentStatus
-                              )
-                          ])
-                      } catch {
-                          call.reject("Consent form failed: \(error.localizedDescription)")
-                      }
-                  }
-              }
-
-              func resetConsentInfo(_ call: CAPPluginCall) {
-                  ConsentInformation.shared.reset()
-                  call.resolve([:])
-              }
-
-              func getConsentStatusString(_ consentStatus: ConsentStatus) -> String {
-                  switch consentStatus {
-                  case .required:
-                      return "REQUIRED"
-                  case .notRequired:
-                      return "NOT_REQUIRED"
-                  case .obtained:
-                      return "OBTAINED"
-                  default:
-                      return "UNKNOWN"
-                  }
-              }
-          }
-          SWIFT
-
-          echo "Patched AdMob ConsentExecutor.swift for current UMP Swift API"
-
       - name: Configure Capacitor
         working-directory: ${{ env.TARGET_DIR }}
         shell: bash
@@ -316,47 +201,10 @@ jobs:
           config["appName"] = os.environ["APP_NAME"]
           config["webDir"] = "www"
 
-          plugins = config.setdefault("plugins", {})
-          admob = plugins.setdefault("AdMob", {})
-          admob["appId"] = os.environ["ADMOB_APP_ID"]
-
           with path.open("w", encoding="utf-8") as file:
               json.dump(config, file, indent=2)
               file.write("\n")
           PY
-
-      - name: Generate AdMob runtime configuration
-        working-directory: ${{ env.TARGET_DIR }}
-        shell: bash
-        run: |
-          set -Eeuo pipefail
-
-          python3 <<'PY'
-          import json
-          import os
-          from pathlib import Path
-
-          config = {
-              "appId": os.environ["ADMOB_APP_ID"],
-              "appOpen": os.environ["ADMOB_APP_OPEN_AD_ID"],
-              "banner": os.environ["ADMOB_BANNER_AD_ID"],
-              "interstitial": os.environ["ADMOB_INTERSTITIAL_AD_ID"],
-              "nativeAdvanced": os.environ["ADMOB_NATIVE_ADVANCED_AD_ID"],
-              "rewarded": os.environ["ADMOB_REWARDED_AD_ID"],
-              "rewardedInterstitial": os.environ["ADMOB_REWARDED_INTERSTITIAL_AD_ID"]
-          }
-
-          content = (
-              "/* Generated by GitHub Actions. Do not edit manually. */\n"
-              "window.__ADMOB_CONFIG__ = Object.freeze("
-              + json.dumps(config, indent=4)
-              + ");\n"
-          )
-
-          Path("www/admob-config.js").write_text(content, encoding="utf-8")
-          PY
-
-          test -s www/admob-config.js
 
       - name: Sync Capacitor iOS
         working-directory: ${{ env.TARGET_DIR }}
@@ -388,12 +236,10 @@ jobs:
               "$plist"
           }
 
-          set_value GADApplicationIdentifier string "$ADMOB_APP_ID"
-          set_value NSUserTrackingUsageDescription string "This identifier will be used to deliver personalized ads to you."
           set_value UIRequiresFullScreen bool true
           set_value ITSAppUsesNonExemptEncryption bool false
 
-      - name: Create PrivacyInfo.xcprivacy for AdMob
+      - name: Create PrivacyInfo.xcprivacy
         working-directory: ${{ env.TARGET_DIR }}/ios/App/App
         shell: bash
         run: |
@@ -404,65 +250,12 @@ jobs:
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0">
           <dict>
-              <key>NSPrivacyCollectedDataTypes</key>
-              <array>
-                  <dict>
-                      <key>NSPrivacyCollectedDataType</key>
-                      <string>NSPrivacyCollectedDataTypeIdentifier</string>
-                      <key>NSPrivacyCollectedDataTypeLinked</key>
-                      <true/>
-                      <key>NSPrivacyCollectedDataTypeTracking</key>
-                      <true/>
-                      <key>NSPrivacyCollectedDataTypePurposes</key>
-                      <array>
-                          <string>NSPrivacyCollectedDataTypePurposeAdvertising</string>
-                      </array>
-                  </dict>
-                  <dict>
-                      <key>NSPrivacyCollectedDataType</key>
-                      <string>NSPrivacyCollectedDataTypeCoarseLocation</string>
-                      <key>NSPrivacyCollectedDataTypeLinked</key>
-                      <false/>
-                      <key>NSPrivacyCollectedDataTypeTracking</key>
-                      <false/>
-                      <key>NSPrivacyCollectedDataTypePurposes</key>
-                      <array>
-                          <string>NSPrivacyCollectedDataTypePurposeAdvertising</string>
-                      </array>
-                  </dict>
-                  <dict>
-                      <key>NSPrivacyCollectedDataType</key>
-                      <string>NSPrivacyCollectedDataTypeUsageData</string>
-                      <key>NSPrivacyCollectedDataTypeLinked</key>
-                      <false/>
-                      <key>NSPrivacyCollectedDataTypeTracking</key>
-                      <false/>
-                      <key>NSPrivacyCollectedDataTypePurposes</key>
-                      <array>
-                          <string>NSPrivacyCollectedDataTypePurposeAdvertising</string>
-                          <string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
-                      </array>
-                  </dict>
-                  <dict>
-                      <key>NSPrivacyCollectedDataType</key>
-                      <string>NSPrivacyCollectedDataTypeDiagnostics</string>
-                      <key>NSPrivacyCollectedDataTypeLinked</key>
-                      <false/>
-                      <key>NSPrivacyCollectedDataTypeTracking</key>
-                      <false/>
-                      <key>NSPrivacyCollectedDataTypePurposes</key>
-                      <array>
-                          <string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
-                      </array>
-                  </dict>
-              </array>
-
+              <key>NSPrivacyTracking</key>
+              <false/>
               <key>NSPrivacyTrackingDomains</key>
-              <array>
-                  <string>googleads.g.doubleclick.net</string>
-                  <string>google.com</string>
-                  <string>googlesyndication.com</string>
-              </array>
+              <array/>
+              <key>NSPrivacyCollectedDataTypes</key>
+              <array/>
           </dict>
           </plist>
           EOF
@@ -472,7 +265,8 @@ jobs:
       # ============================================
       # REFINED COCOAPODS INTEGRATION & FRAMEWORK HANDLING
       # ============================================
-      - name: Update Podfile for Capacitor and AdMob
+
+      - name: Update Podfile for Capacitor
         working-directory: ${{ env.TARGET_DIR }}/ios/App
         shell: bash
         run: |
@@ -490,8 +284,6 @@ jobs:
           def capacitor_pods
             pod 'Capacitor', :path => '../../node_modules/@capacitor/ios'
             pod 'CapacitorCordova', :path => '../../node_modules/@capacitor/ios'
-            pod 'CapacitorCommunityAdmob', :path => '../../node_modules/@capacitor-community/admob'
-            pod 'CapacitorPluginAppTrackingTransparency', :path => '../../node_modules/capacitor-plugin-app-tracking-transparency'
           end
 
           target 'App' do
@@ -546,7 +338,7 @@ jobs:
           set -Eeuo pipefail
           gem install xcodeproj --no-document
 
-      - name: Configure build settings for Google Mobile Ads SDK
+      - name: Configure build settings
         working-directory: ${{ env.TARGET_DIR }}/ios/App
         shell: bash
         run: |
@@ -578,7 +370,7 @@ jobs:
           end
 
           project.save
-          puts 'Configured build settings for Google Mobile Ads SDK'
+          puts 'Configured build settings'
           RUBY
 
       - name: Disable signing for every CocoaPods target
@@ -734,43 +526,6 @@ jobs:
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$plist" 2>/dev/null || \
           /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string $BUILD_NUMBER" "$plist"
 
-      - name: Ensure AppDelegate defers AdMob startup until ATT completes
-        working-directory: ${{ env.TARGET_DIR }}
-        shell: bash
-        run: |
-          set -Eeuo pipefail
-
-          python3 <<'PY'
-          import re
-          from pathlib import Path
-
-          path = Path("ios/App/App/AppDelegate.swift")
-          if not path.exists():
-              raise SystemExit(f"Error: {path} not found.")
-
-          source = path.read_text(encoding="utf-8")
-
-          # Remove any premature native AdMob or duplicate native ATT code
-          patterns = [
-              r"^\s*GADMobileAds\.sharedInstance\(\)\.start\(.*?\)\s*\n?",
-              r"^\s*MobileAds\.shared\.start\(.*?\)\s*\n?",
-              r"^\s*import GoogleMobileAds\s*\n?",
-              r"^\s*import AppTrackingTransparency\s*\n?",
-              r"^\s*import AdSupport\s*\n?",
-          ]
-
-          for pattern in patterns:
-              source = re.sub(pattern, "", source, flags=re.MULTILINE)
-
-          # Fail build if premature AdMob or duplicate native ATT calls remain
-          for forbidden in ["GADMobileAds", "MobileAds.shared.start", "ATTrackingManager"]:
-              if forbidden in source:
-                  raise SystemExit(f"Error: Found {forbidden} in AppDelegate.swift; remove it so www/index.js controls ATT -> AdMob.")
-
-          path.write_text(source, encoding="utf-8")
-          print(f"Verified clean AppDelegate.swift (ATT and AdMob controlled strictly by www/index.js): {path}")
-          PY
-
       # ============================================
       # BUILD & ARCHIVE
       # ============================================
@@ -899,18 +654,6 @@ jobs:
             exit 1
           fi
 
-          archive_admob_id=$(/usr/libexec/PlistBuddy -c "Print :GADApplicationIdentifier" "$app_path/Info.plist")
-          if [[ "$archive_admob_id" != "$ADMOB_APP_ID" ]]; then
-            echo "::error::AdMob application ID mismatch."
-            exit 1
-          fi
-
-          skad_count=$(/usr/libexec/PlistBuddy -c "Print :SKAdNetworkItems" "$app_path/Info.plist" 2>/dev/null | grep -c "SKAdNetworkIdentifier" || echo "0")
-          if [[ -z "$skad_count" || "$skad_count" -lt "10" ]]; then
-            echo "::error::SKAdNetworkItems not properly configured in built app."
-            exit 1
-          fi
-          echo "SKAdNetworkItems verified: $skad_count identifiers found"
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v5
