@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>API_KEY</key>
+	<string>AIzaSyAnpPb-dp8EFkW20yZMdSI_kHaPnpmiuac</string>
+	<key>GCM_SENDER_ID</key>
+	<string>21475413440</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.bekeiratapps.magicblockblitz2026</string>
+	<key>PROJECT_ID</key>
+	<string>magic-block-master</string>
+	<key>STORAGE_BUCKET</key>
+	<string>magic-block-master.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:21475413440:ios:dd09950eb3b0f69fc94c25</string>
+</dict>
+</plist>
