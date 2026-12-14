@@ -1,4 +1,4 @@
-name: Build and Upload iOS App to TestFlight
+name: Build and Upload iOS Shahid Apps to TestFlight
 
 on:
   workflow_dispatch:
