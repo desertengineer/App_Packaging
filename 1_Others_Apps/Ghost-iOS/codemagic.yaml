@@ -1,0 +1,32 @@
+workflows:
+  ios-unsigned-check:
+    name: iOS unsigned compile check
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+      vars:
+        SCHEME: Rexbet
+    scripts:
+      - name: Show toolchain
+        script: |
+          xcodebuild -version
+          xcode-select -p
+      - name: Compile for the simulator, no signing
+        script: |
+          xcodebuild build \\
+            -project Rexbet.xcodeproj \\
+            -scheme "$SCHEME" \\
+            -configuration Release \\
+            -sdk iphonesimulator \\
+            -destination 'generic/platform=iOS Simulator' \\
+            CODE_SIGNING_ALLOWED=NO \\
+            CODE_SIGNING_REQUIRED=NO \\
+            CODE_SIGN_IDENTITY=""
+    artifacts:
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      email:
+        notify:
+          success: false
+          failure: true
