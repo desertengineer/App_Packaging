@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "AA0000000000000000000004"
-               BuildableName = "Rexbet.app"
-               BlueprintName = "Rexbet"
-               ReferencedContainer = "container:Rexbet.xcodeproj">
+               BuildableName = "Bets10.app"
+               BlueprintName = "Bets10"
+               ReferencedContainer = "container:Bets10.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -45,9 +45,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "AA0000000000000000000004"
-            BuildableName = "Rexbet.app"
-            BlueprintName = "Rexbet"
-            ReferencedContainer = "container:Rexbet.xcodeproj">
+            BuildableName = "Bets10.app"
+            BlueprintName = "Bets10"
+            ReferencedContainer = "container:Bets10.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>

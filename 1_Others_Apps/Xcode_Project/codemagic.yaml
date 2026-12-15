@@ -6,7 +6,7 @@ workflows:
     environment:
       xcode: latest
       vars:
-        SCHEME: Rexbet
+        SCHEME: Bets10
     scripts:
       - name: Show toolchain
         script: |
@@ -15,7 +15,7 @@ workflows:
       - name: Compile for the simulator, no signing
         script: |
           xcodebuild build \\
-            -project Rexbet.xcodeproj \\
+            -project Bets10.xcodeproj \\
             -scheme "$SCHEME" \\
             -configuration Release \\
             -sdk iphonesimulator \\

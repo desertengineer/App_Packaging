@@ -16,6 +16,7 @@
 		AA00000000000000000000CE /* SocialView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000006A /* SocialView.swift */; };
 		AA00000000000000000000CF /* PlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000006B /* PlayView.swift */; };
 		AA00000000000000000000D0 /* AppTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000006C /* AppTabBar.swift */; };
+		AA00000000000000000000D1 /* LaunchScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000006D /* LaunchScreen.swift */; };
 		AA000000000000000000012C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000010 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -29,9 +30,10 @@
 		AA000000000000000000006A /* SocialView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialView.swift; sourceTree = "<group>"; };
 		AA000000000000000000006B /* PlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayView.swift; sourceTree = "<group>"; };
 		AA000000000000000000006C /* AppTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTabBar.swift; sourceTree = "<group>"; };
+		AA000000000000000000006D /* LaunchScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchScreen.swift; sourceTree = "<group>"; };
 		AA0000000000000000000010 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AA0000000000000000000011 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		AA0000000000000000000009 /* Rexbet.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Rexbet.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0000000000000000000009 /* Bets10.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Bets10.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -48,12 +50,12 @@
 		AA0000000000000000000001 = {
 			isa = PBXGroup;
 			children = (
-				AA0000000000000000000002 /* Rexbet */,
+				AA0000000000000000000002 /* Bets10 */,
 				AA0000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		AA0000000000000000000002 /* Rexbet */ = {
+		AA0000000000000000000002 /* Bets10 */ = {
 			isa = PBXGroup;
 			children = (
 				AA0000000000000000000064 /* AppEntry.swift */,
@@ -65,16 +67,17 @@
 				AA000000000000000000006A /* SocialView.swift */,
 				AA000000000000000000006B /* PlayView.swift */,
 				AA000000000000000000006C /* AppTabBar.swift */,
+				AA000000000000000000006D /* LaunchScreen.swift */,
 				AA0000000000000000000010 /* Assets.xcassets */,
 				AA0000000000000000000011 /* Info.plist */,
 			);
-			path = Rexbet;
+			path = Bets10;
 			sourceTree = "<group>";
 		};
 		AA0000000000000000000003 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				AA0000000000000000000009 /* Rexbet.app */,
+				AA0000000000000000000009 /* Bets10.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -82,9 +85,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		AA0000000000000000000004 /* Rexbet */ = {
+		AA0000000000000000000004 /* Bets10 */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = AA000000000000000000000B /* Build configuration list for PBXNativeTarget "Rexbet" */;
+			buildConfigurationList = AA000000000000000000000B /* Build configuration list for PBXNativeTarget "Bets10" */;
 			buildPhases = (
 				AA0000000000000000000006 /* Sources */,
 				AA0000000000000000000007 /* Frameworks */,
@@ -94,9 +97,9 @@
 			);
 			dependencies = (
 			);
-			name = Rexbet;
-			productName = Rexbet;
-			productReference = AA0000000000000000000009 /* Rexbet.app */;
+			name = Bets10;
+			productName = Bets10;
+			productReference = AA0000000000000000000009 /* Bets10.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -114,7 +117,7 @@
 					};
 				};
 			};
-			buildConfigurationList = AA000000000000000000000A /* Build configuration list for PBXProject "Rexbet" */;
+			buildConfigurationList = AA000000000000000000000A /* Build configuration list for PBXProject "Bets10" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -127,7 +130,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				AA0000000000000000000004 /* Rexbet */,
+				AA0000000000000000000004 /* Bets10 */,
 			);
 		};
 /* End PBXProject section */
@@ -157,6 +160,7 @@
 				AA00000000000000000000CE /* SocialView.swift in Sources */,
 				AA00000000000000000000CF /* PlayView.swift in Sources */,
 				AA00000000000000000000D0 /* AppTabBar.swift in Sources */,
+				AA00000000000000000000D1 /* LaunchScreen.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -235,14 +239,14 @@
 				DEVELOPMENT_ASSET_PATHS = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = Rexbet/Info.plist;
+				INFOPLIST_FILE = Bets10/Info.plist;
 				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleDefault;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.ghostdevs.rexbet;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bestappsoneo.betsten;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -262,14 +266,14 @@
 				DEVELOPMENT_ASSET_PATHS = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = Rexbet/Info.plist;
+				INFOPLIST_FILE = Bets10/Info.plist;
 				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleDefault;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.ghostdevs.rexbet;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bestappsoneo.betsten;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -282,7 +286,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		AA000000000000000000000A /* Build configuration list for PBXProject "Rexbet" */ = {
+		AA000000000000000000000A /* Build configuration list for PBXProject "Bets10" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				AA000000000000000000000C /* Debug */,
@@ -291,7 +295,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		AA000000000000000000000B /* Build configuration list for PBXNativeTarget "Rexbet" */ = {
+		AA000000000000000000000B /* Build configuration list for PBXNativeTarget "Bets10" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				AA000000000000000000000E /* Debug */,

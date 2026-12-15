@@ -42,7 +42,7 @@ struct HomeView: View {
                     .frame(maxWidth: 340)
 
                     Button(action: onOpen) {
-                        Text("\(Brand.playNowLabel) \u{203A}")
+                        Text("\\(Brand.playNowLabel) \\u{203A}")
                             .font(.system(size: 14, weight: .semibold))
                             .foregroundStyle(Brand.accent)
                             .padding(.vertical, 10)
