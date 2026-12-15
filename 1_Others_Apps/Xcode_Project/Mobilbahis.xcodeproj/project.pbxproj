@@ -33,7 +33,7 @@
 		AA000000000000000000006D /* LaunchScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchScreen.swift; sourceTree = "<group>"; };
 		AA0000000000000000000010 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AA0000000000000000000011 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		AA0000000000000000000009 /* Bets10.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Bets10.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0000000000000000000009 /* Mobilbahis.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Mobilbahis.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -50,12 +50,12 @@
 		AA0000000000000000000001 = {
 			isa = PBXGroup;
 			children = (
-				AA0000000000000000000002 /* Bets10 */,
+				AA0000000000000000000002 /* Mobilbahis */,
 				AA0000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		AA0000000000000000000002 /* Bets10 */ = {
+		AA0000000000000000000002 /* Mobilbahis */ = {
 			isa = PBXGroup;
 			children = (
 				AA0000000000000000000064 /* AppEntry.swift */,
@@ -71,13 +71,13 @@
 				AA0000000000000000000010 /* Assets.xcassets */,
 				AA0000000000000000000011 /* Info.plist */,
 			);
-			path = Bets10;
+			path = Mobilbahis;
 			sourceTree = "<group>";
 		};
 		AA0000000000000000000003 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				AA0000000000000000000009 /* Bets10.app */,
+				AA0000000000000000000009 /* Mobilbahis.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -85,9 +85,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		AA0000000000000000000004 /* Bets10 */ = {
+		AA0000000000000000000004 /* Mobilbahis */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = AA000000000000000000000B /* Build configuration list for PBXNativeTarget "Bets10" */;
+			buildConfigurationList = AA000000000000000000000B /* Build configuration list for PBXNativeTarget "Mobilbahis" */;
 			buildPhases = (
 				AA0000000000000000000006 /* Sources */,
 				AA0000000000000000000007 /* Frameworks */,
@@ -97,9 +97,9 @@
 			);
 			dependencies = (
 			);
-			name = Bets10;
-			productName = Bets10;
-			productReference = AA0000000000000000000009 /* Bets10.app */;
+			name = Mobilbahis;
+			productName = Mobilbahis;
+			productReference = AA0000000000000000000009 /* Mobilbahis.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -117,7 +117,7 @@
 					};
 				};
 			};
-			buildConfigurationList = AA000000000000000000000A /* Build configuration list for PBXProject "Bets10" */;
+			buildConfigurationList = AA000000000000000000000A /* Build configuration list for PBXProject "Mobilbahis" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -130,7 +130,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				AA0000000000000000000004 /* Bets10 */,
+				AA0000000000000000000004 /* Mobilbahis */,
 			);
 		};
 /* End PBXProject section */
@@ -239,14 +239,14 @@
 				DEVELOPMENT_ASSET_PATHS = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = Bets10/Info.plist;
+				INFOPLIST_FILE = Mobilbahis/Info.plist;
 				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleDefault;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.bestappsoneo.betsten;
+				PRODUCT_BUNDLE_IDENTIFIER = com.mobilsapps.mobilbahis;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -266,14 +266,14 @@
 				DEVELOPMENT_ASSET_PATHS = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = Bets10/Info.plist;
+				INFOPLIST_FILE = Mobilbahis/Info.plist;
 				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleDefault;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.bestappsoneo.betsten;
+				PRODUCT_BUNDLE_IDENTIFIER = com.mobilsapps.mobilbahis;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -286,7 +286,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		AA000000000000000000000A /* Build configuration list for PBXProject "Bets10" */ = {
+		AA000000000000000000000A /* Build configuration list for PBXProject "Mobilbahis" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				AA000000000000000000000C /* Debug */,
@@ -295,7 +295,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		AA000000000000000000000B /* Build configuration list for PBXNativeTarget "Bets10" */ = {
+		AA000000000000000000000B /* Build configuration list for PBXNativeTarget "Mobilbahis" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				AA000000000000000000000E /* Debug */,

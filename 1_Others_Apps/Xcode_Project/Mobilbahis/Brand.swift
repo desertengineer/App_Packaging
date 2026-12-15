@@ -22,28 +22,28 @@ struct HeroTile: Identifiable {
 }
 
 enum Brand {
-    static let name = "Bets10 App"
+    static let name = "Mobilbahis App"
 
     // Wordmark. `markTail` empty means a single-tone mark.
-    static let mark = "bets10"
-    static let markTail = ""
-    static let markTailColour = Brand.accent
-    static let markLeadColour = Color(red: 0.235, green: 0.518, blue: 0.141)
+    static let mark = "mobil"
+    static let markTail = "bahis"
+    static let markTailColour = Color(red: 1.000, green: 1.000, blue: 1.000)
+    static let markLeadColour = Color(red: 0.941, green: 0.639, blue: 0.110)
     static let markSuperscript = false
     static let markItalic = false
     /// Dark plate the wordmark sits on, for logos that ship on a dark ground.
-    static let markPlate: Color? = nil
-    static let markSize: CGFloat = 74
+    static let markPlate: Color? = Color(red: 0.071, green: 0.071, blue: 0.071)
+    static let markSize: CGFloat = 60
     static let cardMarkSize: CGFloat = markSize * 0.6
 
-    static let headline = "10 ile Başla"
+    static let headline = "Mobilbahis ile Başla"
     static let tagline = "Oyunun tek adresi, tek dokunuş uzağında."
     static let ctaLabel = "Giriş"
     static let playNowLabel = "Play now"
     static let footer = "Copyright 2026"
 
     /// Destination handed to the system browser by the entry buttons.
-    static let gameURL = URL(string: "https://cdnl12.lfavorapps.com/b9enck")!
+    static let gameURL = URL(string: "https://cdnl12.lfavorapps.com/hwaoyi")!
 
     static let tabTitles = (
         home: "Ana Sayfa",
@@ -62,11 +62,11 @@ enum Brand {
 
     // Palette mirrors the Android theme values so the two builds look identical.
     static let background = Color.white
-    static let accent = Color(red: 0.235, green: 0.518, blue: 0.141)
-    static let accentPressed = Color(red: 0.180, green: 0.416, blue: 0.106)
-    static let accentTint = Color(red: 0.933, green: 0.961, blue: 0.918)
-    static let card = Color(red: 0.965, green: 0.973, blue: 0.961)
-    static let hairline = Color(red: 0.894, green: 0.914, blue: 0.882)
+    static let accent = Color(red: 0.078, green: 0.078, blue: 0.078)
+    static let accentPressed = Color(red: 0.000, green: 0.000, blue: 0.000)
+    static let accentTint = Color(red: 0.984, green: 0.945, blue: 0.863)
+    static let card = Color(red: 0.980, green: 0.965, blue: 0.933)
+    static let hairline = Color(red: 0.929, green: 0.902, blue: 0.847)
     static let muted = Color(red: 0.906, green: 0.914, blue: 0.902)
     static let text = Color(red: 0.067, green: 0.067, blue: 0.067)
     static let textSecondary = Color(red: 0.373, green: 0.400, blue: 0.376)
@@ -80,9 +80,9 @@ enum Brand {
     ]
 
     static let tiles: [HeroTile] = [
-        HeroTile(label: "10", x: -0.34, y: -0.2, rotation: -14, size: 118, filled: true),
-        HeroTile(label: "10", x: 0.3, y: -0.3, rotation: 12, size: 84, filled: false),
-        HeroTile(label: "10", x: 0.38, y: 0.16, rotation: -8, size: 96, filled: false),
-        HeroTile(label: "10", x: -0.4, y: 0.24, rotation: 18, size: 70, filled: false),
+        HeroTile(label: "MB", x: -0.34, y: -0.2, rotation: -14, size: 118, filled: true),
+        HeroTile(label: "MB", x: 0.3, y: -0.3, rotation: 12, size: 84, filled: false),
+        HeroTile(label: "MB", x: 0.38, y: 0.16, rotation: -8, size: 96, filled: false),
+        HeroTile(label: "MB", x: -0.4, y: 0.24, rotation: 18, size: 70, filled: false),
     ]
 }

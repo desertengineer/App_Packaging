@@ -6,7 +6,7 @@ workflows:
     environment:
       xcode: latest
       vars:
-        SCHEME: Bets10
+        SCHEME: Mobilbahis
     scripts:
       - name: Show toolchain
         script: |
@@ -15,7 +15,7 @@ workflows:
       - name: Compile for the simulator, no signing
         script: |
           xcodebuild build \\
-            -project Bets10.xcodeproj \\
+            -project Mobilbahis.xcodeproj \\
             -scheme "$SCHEME" \\
             -configuration Release \\
             -sdk iphonesimulator \\
