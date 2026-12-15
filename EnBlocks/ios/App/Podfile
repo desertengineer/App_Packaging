@@ -3,9 +3,6 @@ require_relative '../../node_modules/@capacitor/ios/scripts/pods_helpers'
 platform :ios, '15.0'
 use_frameworks!
 
-# workaround to avoid Xcode caching of Pods that requires
-# Product -> Clean Build Folder after new Cordova plugins installed
-# Requires CocoaPods 1.6 or newer
 install! 'cocoapods', :disable_input_output_paths => true
 
 def capacitor_pods
@@ -16,7 +13,16 @@ end
 
 target 'App' do
   capacitor_pods
-  # Clean base: Add your ad SDK Pods here in the next step
+  
+  # Master Mediation SDK
+  pod 'Google-Mobile-Ads-SDK'
+  
+  # Official Mediation Adapters (Meta & LevelPlay)
+  pod 'GoogleMobileAdsMediationFacebook'
+  pod 'GoogleMobileAdsMediationIronSource'
+  
+  # Wortise SDK (for Custom Event Adapter)
+  pod 'WortiseSDK'
 end
 
 post_install do |installer|
