@@ -99,6 +99,23 @@ jobs:
           mkdir -p "$RUNNER_TEMP/signing"
           printf "%s" "$TARGET_PROFILE_B64" | base64 --decode > "$RUNNER_TEMP/signing/app.mobileprovision"
 
+      - name: Verify certificate before import
+        env:
+          P12_BASE64: ${{ secrets.APPLE_CERTIFICATE_P12 }}
+          P12_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASS }}
+        run: |
+          printf "%s" "$P12_BASE64" | base64 --decode > "$RUNNER_TEMP/signing/cert.p12"
+
+          echo "File type:"
+          file "$RUNNER_TEMP/signing/cert.p12"
+
+          if openssl pkcs12 -info -in "$RUNNER_TEMP/signing/cert.p12" -passin "pass:$P12_PASSWORD" -nokeys -nocerts 2>&1; then
+            echo "PASSWORD MATCHES THE P12 FILE"
+          else
+            echo "::error::APPLE_CERTIFICATE_PASS does not open the file stored in APPLE_CERTIFICATE_P12 (or the P12 is not a valid certificate file)"
+            exit 1
+          fi
+
       - name: Install certificate, provisioning profile, and ExportOptions.plist
         env:
           P12_BASE64: ${{ secrets.APPLE_CERTIFICATE_P12 }}
@@ -123,6 +140,7 @@ jobs:
           security cms -D -i "$RUNNER_TEMP/signing/app.mobileprovision" > "$RUNNER_TEMP/signing/profile.plist"
           PROFILE_UUID=$(/usr/libexec/PlistBuddy -c "Print :UUID" "$RUNNER_TEMP/signing/profile.plist")
           PROFILE_NAME=$(/usr/libexec/PlistBuddy -c "Print :Name" "$RUNNER_TEMP/signing/profile.plist")
+          echo "PROFILE_NAME=$PROFILE_NAME" >> "$GITHUB_ENV"
 
           mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
           cp "$RUNNER_TEMP/signing/app.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/${PROFILE_UUID}.mobileprovision"
@@ -161,7 +179,9 @@ jobs:
             -archivePath "$RUNNER_TEMP/build/App.xcarchive" \
             DEVELOPMENT_TEAM="$TEAM_ID" \
             PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" \
-            CODE_SIGN_STYLE=Manual
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="Apple Distribution" \
+            PROVISIONING_PROFILE_SPECIFIER="$PROFILE_NAME"
 
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/build/App.xcarchive" \

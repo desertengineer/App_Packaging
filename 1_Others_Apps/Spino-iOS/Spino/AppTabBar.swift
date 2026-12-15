@@ -26,7 +26,7 @@ struct AppTabBar: View {
                 .frame(height: 0.5)
 
             HStack(spacing: 0) {
-                ForEach(items, id: \\.tab) { item in
+                ForEach(items, id: \.tab) { item in
                     let selected = item.tab == selection
 
                     Button {
