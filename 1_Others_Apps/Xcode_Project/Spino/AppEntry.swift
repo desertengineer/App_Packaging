@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct MobilbahisApp: App {
+struct SpinoApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()

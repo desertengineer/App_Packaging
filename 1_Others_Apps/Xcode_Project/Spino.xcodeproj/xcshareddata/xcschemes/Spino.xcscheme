@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "AA0000000000000000000004"
-               BuildableName = "Mobilbahis.app"
-               BlueprintName = "Mobilbahis"
-               ReferencedContainer = "container:Mobilbahis.xcodeproj">
+               BuildableName = "Spino.app"
+               BlueprintName = "Spino"
+               ReferencedContainer = "container:Spino.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -45,9 +45,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "AA0000000000000000000004"
-            BuildableName = "Mobilbahis.app"
-            BlueprintName = "Mobilbahis"
-            ReferencedContainer = "container:Mobilbahis.xcodeproj">
+            BuildableName = "Spino.app"
+            BlueprintName = "Spino"
+            ReferencedContainer = "container:Spino.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
