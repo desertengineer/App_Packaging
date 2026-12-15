@@ -1,0 +1,198 @@
+name: Build and Upload iOS Shahid Apps to TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_prefix:
+        description: "Select app prefix from Dynamic-Environment"
+        required: true
+        type: choice
+        options:
+          - SPINO
+          - GHOST
+
+jobs:
+  build-and-upload:
+    runs-on: macos-latest
+    environment: Dynamic-Environment
+    env:
+      KEYCHAIN_NAME: build.keychain
+      KEYCHAIN_PASSWORD: temp-runner-keychain-password
+
+    steps:
+      - name: Checkout App_Packaging repository
+        uses: actions/checkout@v4
+
+      - name: Auto-detect project and scheme
+        id: detect
+        env:
+          APP_PREFIX: ${{ inputs.app_prefix }}
+          TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          SPINO_BUNDLE_ID: ${{ vars.SPINO_BUNDLE_IDENTIFIER }}
+          SPINO_DIR: ${{ vars.SPINO_MONOREPO_DIRECTORY }}
+          SPINO_PROFILE_B64: ${{ secrets.SPINO_APPLE_PROVISIONING_PROFILE_BASE64 }}
+          GHOST_BUNDLE_ID: ${{ vars.GHOST_BUNDLE_IDENTIFIER }}
+          GHOST_DIR: ${{ vars.GHOST_MONOREPO_DIRECTORY }}
+          GHOST_PROFILE_B64: ${{ secrets.GHOST_APPLE_PROVISIONING_PROFILE_BASE64 }}
+        run: |
+          BUNDLE_VAR="${APP_PREFIX}_BUNDLE_ID"
+          DIR_VAR="${APP_PREFIX}_DIR"
+          PROFILE_VAR="${APP_PREFIX}_PROFILE_B64"
+
+          TARGET_BUNDLE_ID="${!BUNDLE_VAR}"
+          TARGET_DIR="${!DIR_VAR}"
+          TARGET_PROFILE_B64="${!PROFILE_VAR}"
+
+          if [ -z "$TARGET_BUNDLE_ID" ] || [ -z "$TARGET_DIR" ] || [ -z "$TARGET_PROFILE_B64" ]; then
+            echo "Missing required variable or secret for prefix: $APP_PREFIX"
+            exit 1
+          fi
+
+          WORKSPACE_PATH=$(find "$TARGET_DIR" -maxdepth 2 -name "*.xcworkspace" | head -n 1)
+          PROJECT_PATH=$(find "$TARGET_DIR" -maxdepth 2 -name "*.xcodeproj" | head -n 1)
+
+          if [ -n "$WORKSPACE_PATH" ]; then
+            TARGET_FLAG="-workspace"
+            TARGET_FILE="$WORKSPACE_PATH"
+          elif [ -n "$PROJECT_PATH" ]; then
+            TARGET_FLAG="-project"
+            TARGET_FILE="$PROJECT_PATH"
+          else
+            echo "No .xcworkspace or .xcodeproj found inside $TARGET_DIR"
+            exit 1
+          fi
+
+          DETECTED_SCHEME=$(xcodebuild -list -json "$TARGET_FLAG" "$TARGET_FILE" | python3 -c '
+            import json, os, sys
+
+            data = json.load(sys.stdin)
+            container = data.get("workspace") or data.get("project") or {}
+            schemes = container.get("schemes") or []
+            if not schemes:
+                sys.exit(1)
+
+            preferred = os.environ.get("APP_PREFIX", "").lower()
+            for s in schemes:
+                if s.lower() == preferred:
+                    print(s)
+                    sys.exit(0)
+
+            print(schemes[0])
+            ')
+
+          if [ -z "$DETECTED_SCHEME" ]; then
+            echo "Could not auto-detect an Xcode scheme in $TARGET_FILE"
+            exit 1
+          fi
+
+          echo "Using target: $TARGET_FLAG $TARGET_FILE | Scheme: $DETECTED_SCHEME"
+
+          {
+            echo "BUNDLE_ID=$TARGET_BUNDLE_ID"
+            echo "APP_DIR=$TARGET_DIR"
+            echo "SCHEME=$DETECTED_SCHEME"
+            echo "TEAM_ID=$TEAM_ID"
+            echo "TARGET_FLAG=$TARGET_FLAG"
+            echo "TARGET_FILE=$TARGET_FILE"
+          } >> "$GITHUB_ENV"
+
+          mkdir -p "$RUNNER_TEMP/signing"
+          printf "%s" "$TARGET_PROFILE_B64" | base64 --decode > "$RUNNER_TEMP/signing/app.mobileprovision"
+
+      - name: Install certificate, provisioning profile, and ExportOptions.plist
+        env:
+          P12_BASE64: ${{ secrets.APPLE_CERTIFICATE_P12 }}
+          P12_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASS }}
+        run: |
+          printf "%s" "$P12_BASE64" | base64 --decode > "$RUNNER_TEMP/signing/cert.p12"
+
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_NAME"
+          security default-keychain -s "$KEYCHAIN_NAME"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_NAME"
+          security set-keychain-settings -t 3600 -u "$KEYCHAIN_NAME"
+
+          security import "$RUNNER_TEMP/signing/cert.p12" \
+            -k "$KEYCHAIN_NAME" \
+            -P "$P12_PASSWORD" \
+            -T /usr/bin/codesign \
+            -T /usr/bin/security
+
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_NAME"
+          security find-identity -v -p codesigning "$KEYCHAIN_NAME"
+
+          security cms -D -i "$RUNNER_TEMP/signing/app.mobileprovision" > "$RUNNER_TEMP/signing/profile.plist"
+          PROFILE_UUID=$(/usr/libexec/PlistBuddy -c "Print :UUID" "$RUNNER_TEMP/signing/profile.plist")
+          PROFILE_NAME=$(/usr/libexec/PlistBuddy -c "Print :Name" "$RUNNER_TEMP/signing/profile.plist")
+
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          cp "$RUNNER_TEMP/signing/app.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/${PROFILE_UUID}.mobileprovision"
+
+          cat > "$RUNNER_TEMP/signing/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>app-store-connect</string>
+            <key>signingStyle</key>
+            <string>manual</string>
+            <key>teamID</key>
+            <string>${TEAM_ID}</string>
+            <key>uploadSymbols</key>
+            <true/>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>${BUNDLE_ID}</key>
+              <string>${PROFILE_NAME}</string>
+            </dict>
+          </dict>
+          </plist>
+          EOF
+
+      - name: Archive and export IPA
+        run: |
+          mkdir -p "$RUNNER_TEMP/build"
+
+          xcodebuild archive \
+            "$TARGET_FLAG" "$TARGET_FILE" \
+            -scheme "$SCHEME" \
+            -sdk iphoneos \
+            -configuration Release \
+            -archivePath "$RUNNER_TEMP/build/App.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" \
+            CODE_SIGN_STYLE=Manual
+
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/build/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/signing/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/build/ipa"
+
+      - name: Upload IPA to App Store Connect
+        env:
+          API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          API_KEY_CONTENT: ${{ secrets.APP_STORE_CONNECT_KEY_CONTENT }}
+        run: |
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          KEY_FILE="$HOME/.appstoreconnect/private_keys/AuthKey_${API_KEY_ID}.p8"
+
+          if printf "%s" "$API_KEY_CONTENT" | grep -q "BEGIN PRIVATE KEY"; then
+            printf "%s\n" "$API_KEY_CONTENT" > "$KEY_FILE"
+          else
+            printf "%s" "$API_KEY_CONTENT" | base64 --decode > "$KEY_FILE"
+          fi
+          chmod 600 "$KEY_FILE"
+
+          IPA_PATH=$(find "$RUNNER_TEMP/build/ipa" -name "*.ipa" | head -n 1)
+          xcrun altool --upload-app \
+            -f "$IPA_PATH" \
+            -t ios \
+            --apiKey "$API_KEY_ID" \
+            --apiIssuer "$API_ISSUER_ID"
+
+      - name: Clean up temporary signing files
+        if: always()
+        run: |
+          security delete-keychain "$KEYCHAIN_NAME" || true
+          rm -rf "$RUNNER_TEMP/signing" "$RUNNER_TEMP/build" "$HOME/.appstoreconnect/private_keys"
