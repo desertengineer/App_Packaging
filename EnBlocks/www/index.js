@@ -1443,3 +1443,66 @@ if (document.readyState === 'loading') {
 } else {
     safeAppInit();
 }
+const EnBlocksAds = {
+    get bridge() {
+        return window.Capacitor?.Plugins?.AdMobBridge;
+    },
+
+    async init() {
+        // 1. Request iOS App Tracking Transparency (ATT) permission
+        const att = window.Capacitor?.Plugins?.AppTrackingTransparencyPlugin;
+        if (att) {
+            await att.requestPermission();
+        }
+
+        if (!this.bridge) return;
+
+        // 2. Listen for Rewarded completion
+        this.bridge.addListener('onRewardedEarned', (reward) => {
+            console.log('Player earned reward:', reward);
+            // Grant coins / extra moves in Magic Block Blitz 2026 here
+        });
+
+        // 3. Preload fullscreen ads and show bottom banner
+        await this.bridge.showBanner({ position: 'bottom' });
+        await this.bridge.loadInterstitial();
+        await this.bridge.loadRewarded();
+        await this.bridge.loadRewardedInterstitial();
+        await this.bridge.loadAppOpen();
+    },
+
+    async showInterstitial() {
+        if (!this.bridge) return;
+        try {
+            await this.bridge.showInterstitial();
+            await this.bridge.loadInterstitial(); // Preload next
+        } catch (e) {
+            await this.bridge.loadInterstitial();
+        }
+    },
+
+    async showRewarded() {
+        if (!this.bridge) return;
+        try {
+            await this.bridge.showRewarded();
+            await this.bridge.loadRewarded(); // Preload next
+        } catch (e) {
+            await this.bridge.loadRewarded();
+        }
+    },
+
+    async showNative(isBanner = false) {
+        if (!this.bridge) return;
+        await this.bridge.showNativeAd({ isBanner });
+    },
+
+    async hideNative() {
+        if (!this.bridge) return;
+        await this.bridge.hideNativeAd();
+    }
+};
+
+// Initialize when your game loads
+document.addEventListener('DOMContentLoaded', () => {
+    EnBlocksAds.init();
+});
