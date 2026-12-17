@@ -353,184 +353,223 @@ jobs:
           fi
           cp "$profile_path" "$profile_dir/$profile_uuid.mobileprovision"
           echo "PROFILE_UUID=$profile_uuid" >> "$GITHUB_ENV"
-          - name: Configure native App target signing
-          working-directory: ${{ env.TARGET_DIR }}/ios/App
-          shell: bash
-          env:
+
+      - name: Configure native App target signing
+        working-directory: ${{ env.TARGET_DIR }}/ios/App
+        shell: bash
+        env:
           APP_PROFILE_UUID: ${{ env.PROFILE_UUID }}
           APP_TEAM_ID: ${{ env.APPLE_TEAM_ID }}
           APP_BUNDLE_ID: ${{ env.BUNDLE_ID }}
-          run: |
+        run: |
           set -Eeuo pipefail
           ruby <<'RUBY'
           require 'xcodeproj'
           project = Xcodeproj::Project.open('App.xcodeproj')
           target = project.targets.find { |item| item.name == 'App' }
           abort 'Native App target was not found.' unless target
+
           target.build_configurations.each do |configuration|
-          settings = configuration.build_settings
-          settings['PRODUCT_BUNDLE_IDENTIFIER'] = ENV.fetch('APP_BUNDLE_ID')
-          settings['DEVELOPMENT_TEAM'] = ENV.fetch('APP_TEAM_ID')
-          settings['CODE_SIGN_STYLE'] = 'Manual'
-          settings['CODE_SIGN_IDENTITY'] = 'Apple Distribution'
-          settings['PROVISIONING_PROFILE_SPECIFIER'] = ENV.fetch('APP_PROFILE_UUID')
-          settings['CODE_SIGNING_ALLOWED'] = 'YES'
-          settings['CODE_SIGNING_REQUIRED'] = 'YES'
+            settings = configuration.build_settings
+            settings['PRODUCT_BUNDLE_IDENTIFIER'] = ENV.fetch('APP_BUNDLE_ID')
+            settings['DEVELOPMENT_TEAM'] = ENV.fetch('APP_TEAM_ID')
+            settings['CODE_SIGN_STYLE'] = 'Manual'
+            settings['CODE_SIGN_IDENTITY'] = 'Apple Distribution'
+            settings['PROVISIONING_PROFILE_SPECIFIER'] = ENV.fetch('APP_PROFILE_UUID')
+            settings['CODE_SIGNING_ALLOWED'] = 'YES'
+            settings['CODE_SIGNING_REQUIRED'] = 'YES'
           end
           project.save
           puts 'Configured manual signing on the native App target.'
           RUBY
-          - name: Set iOS version and build number
-          working-directory: ${{ env.TARGET_DIR }}/ios/App
-          shell: bash
-          env:
+
+      - name: Set iOS version and build number
+        working-directory: ${{ env.TARGET_DIR }}/ios/App
+        shell: bash
+        env:
           BUILD_NUMBER: ${{ github.run_number }}
-          run: |
+        run: |
           set -Eeuo pipefail
           plist="App/Info.plist"
-          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $APP_VERSION" "$plist" 2>/dev/null || 
+
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $APP_VERSION" "$plist" 2>/dev/null || \
           /usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string $APP_VERSION" "$plist"
-          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$plist" 2>/dev/null || 
+
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$plist" 2>/dev/null || \
           /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string $BUILD_NUMBER" "$plist"
-          # ============================================
-          # BUILD & ARCHIVE
-          # ============================================
-          - name: Archive iOS app
-          working-directory: ${{ env.TARGET_DIR }}/ios/App
-          shell: bash
-          run: |
+
+      # ============================================
+      # BUILD & ARCHIVE
+      # ============================================
+
+      - name: Archive iOS app
+        working-directory: ${{ env.TARGET_DIR }}/ios/App
+        shell: bash
+        run: |
           set -Eeuo pipefail
+
           archive_path="$RUNNER_TEMP/EnBlocks.xcarchive"
           log_path="$RUNNER_TEMP/xcodebuild.log"
+
           set +e
-          xcodebuild archive 
-          -workspace App.xcworkspace 
-          -scheme "$XCODE_SCHEME" 
-          -configuration Release 
-          -destination "generic/platform=iOS" 
-          -archivePath "$archive_path" 
-          SDKROOT=iphoneos 
-          IPHONEOS_DEPLOYMENT_TARGET="$IOS_DEPLOYMENT_TARGET" 
-          COMPILER_INDEX_STORE_ENABLE=NO 
-          2>&1 | tee "$log_path"
+          xcodebuild archive \
+            -workspace App.xcworkspace \
+            -scheme "$XCODE_SCHEME" \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath "$archive_path" \
+            SDKROOT=iphoneos \
+            IPHONEOS_DEPLOYMENT_TARGET="$IOS_DEPLOYMENT_TARGET" \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            2>&1 | tee "$log_path"
+
           build_status=${PIPESTATUS[0]}
           set -e
+
           if [[ "$build_status" -ne 0 ]]; then
-          echo "===== XCODE / SWIFT ERRORS ====="
-          grep -n -C 5 -E '(^|[[:space:]])error:|fatal error:' "$log_path" || true
-          echo "===== LAST 300 BUILD LOG LINES ====="
-          tail -n 300 "$log_path"
-          exit "$build_status"
+            echo "===== XCODE / SWIFT ERRORS ====="
+            grep -n -C 5 -E '(^|[[:space:]])error:|fatal error:' "$log_path" || true
+
+            echo "===== LAST 300 BUILD LOG LINES ====="
+            tail -n 300 "$log_path"
+            exit "$build_status"
           fi
+
           test -d "$archive_path/Products/Applications/App.app"
-          - name: Save app dSYM for crash diagnosis
-          if: success()
-          uses: actions/upload-artifact@v5
-          with:
+
+      - name: Save app dSYM for crash diagnosis
+        if: success()
+        uses: actions/upload-artifact@v5
+        with:
           name: App-dSYM-${{ github.run_number }}
           path: ${{ runner.temp }}/EnBlocks.xcarchive/dSYMs/App.app.dSYM
           if-no-files-found: error
           retention-days: 90
-          - name: Upload Xcode archive log
-          if: always()
-          uses: actions/upload-artifact@v5
-          with:
+
+      - name: Upload Xcode archive log
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
           name: Xcode-archive-log-${{ github.run_number }}
           path: ${{ runner.temp }}/xcodebuild.log
           if-no-files-found: warn
           retention-days: 7
-          - name: Create export options
-          working-directory: ${{ env.TARGET_DIR }}
-          shell: bash
-          run: |
+
+      - name: Create export options
+        working-directory: ${{ env.TARGET_DIR }}
+        shell: bash
+        run: |
           set -Eeuo pipefail
+
           python3 <<'PY'
           import os
           import plistlib
           from pathlib import Path
+
           options = {
-          "method": "app-store-connect",
-          "teamID": os.environ["APPLE_TEAM_ID"],
-          "signingStyle": "manual",
-          "stripSwiftSymbols": True,
-          "destination": "export",
-          "provisioningProfiles": {
-          os.environ["BUNDLE_ID"]: os.environ["PROFILE_UUID"]
+              "method": "app-store-connect",
+              "teamID": os.environ["APPLE_TEAM_ID"],
+              "signingStyle": "manual",
+              "stripSwiftSymbols": True,
+              "destination": "export",
+              "provisioningProfiles": {
+                  os.environ["BUNDLE_ID"]: os.environ["PROFILE_UUID"]
+              }
           }
-          }
+
           with Path("exportOptions.plist").open("wb") as file:
-          plistlib.dump(options, file)
+              plistlib.dump(options, file)
           PY
+
           plutil -lint exportOptions.plist
-          - name: Export IPA
-          working-directory: ${{ env.TARGET_DIR }}
-          shell: bash
-          run: |
+
+      - name: Export IPA
+        working-directory: ${{ env.TARGET_DIR }}
+        shell: bash
+        run: |
           set -Eeuo pipefail
+
           archive_path="$RUNNER_TEMP/EnBlocks.xcarchive"
           output_path="$TARGET_DIR/ios/App/output"
+
           rm -rf "$output_path"
           mkdir -p "$output_path"
-          xcodebuild 
-          -exportArchive 
-          -archivePath "$archive_path" 
-          -exportOptionsPlist exportOptions.plist 
-          -exportPath "$output_path"
+
+          xcodebuild \
+            -exportArchive \
+            -archivePath "$archive_path" \
+            -exportOptionsPlist exportOptions.plist \
+            -exportPath "$output_path"
+
           ipa_path="$(find "$output_path" -maxdepth 1 -name "*.ipa" -print -quit)"
+
           if [[ -z "$ipa_path" || ! -f "$ipa_path" ]]; then
-          echo "::error::No IPA was produced."
-          exit 1
+            echo "::error::No IPA was produced."
+            exit 1
           fi
+
           echo "IPA_PATH=$ipa_path" >> "$GITHUB_ENV"
-          - name: Validate signed app
-          working-directory: ${{ env.TARGET_DIR }}
-          shell: bash
-          run: |
+
+      - name: Validate signed app
+        working-directory: ${{ env.TARGET_DIR }}
+        shell: bash
+        run: |
           set -Eeuo pipefail
+
           app_path="$RUNNER_TEMP/EnBlocks.xcarchive/Products/Applications/App.app"
           codesign --verify --deep --strict --verbose=2 "$app_path"
+
           actual_bundle_id=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app_path/Info.plist")
           if [[ "$actual_bundle_id" != "$BUNDLE_ID" ]]; then
-          echo "::error::Bundle ID mismatch."
-          exit 1
+            echo "::error::Bundle ID mismatch."
+            exit 1
           fi
-          - name: Upload IPA artifact
-          uses: actions/upload-artifact@v5
-          with:
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v5
+        with:
           name: EnBlocks-iOS-${{ github.run_number }}
           path: ${{ env.TARGET_DIR }}/ios/App/output/*.ipa
           if-no-files-found: error
           retention-days: 14
-          - name: Upload to TestFlight
-          working-directory: ${{ env.TARGET_DIR }}
-          shell: bash
-          env:
+
+      - name: Upload to TestFlight
+        working-directory: ${{ env.TARGET_DIR }}
+        shell: bash
+        env:
           ASC_KEY_CONTENT: ${{ secrets.APP_STORE_CONNECT_KEY_CONTENT }}
-          run: |
+        run: |
           set -Eeuo pipefail
+
           : "${ASC_KEY_CONTENT:?Missing APP_STORE_CONNECT_KEY_CONTENT}"
+
           api_key_dir="$HOME/.appstoreconnect/private_keys"
           key_file="$api_key_dir/AuthKey_${APP_STORE_CONNECT_KEY_ID}.p8"
+
           mkdir -p "$api_key_dir"
-          if [[ "$ASC_KEY_CONTENT" == "BEGIN PRIVATE KEY" ]]; then
-          printf '%s\n' "$ASC_KEY_CONTENT" > "$key_file"
+
+          if [[ "$ASC_KEY_CONTENT" == *"BEGIN PRIVATE KEY"* ]]; then
+            printf '%s\n' "$ASC_KEY_CONTENT" > "$key_file"
           else
-          echo "$ASC_KEY_CONTENT" | base64 --decode > "$key_file"
+            echo "$ASC_KEY_CONTENT" | base64 --decode > "$key_file"
           fi
+
           chmod 600 "$key_file"
-          xcrun altool 
-          --upload-app 
-          -t ios 
-          -f "$IPA_PATH" 
-          --apiKey "$APP_STORE_CONNECT_KEY_ID" 
-          --apiIssuer "$APP_STORE_CONNECT_ISSUER_ID"
-          - name: Cleanup signing files
-          if: always()
-          shell: bash
-          run: |
+
+          xcrun altool \
+            --upload-app \
+            -t ios \
+            -f "$IPA_PATH" \
+            --apiKey "$APP_STORE_CONNECT_KEY_ID" \
+            --apiIssuer "$APP_STORE_CONNECT_ISSUER_ID"
+
+      - name: Cleanup signing files
+        if: always()
+        shell: bash
+        run: |
           set -Eeuo pipefail
           if [[ -n "${KEYCHAIN_PATH:-}" ]]; then
-          security delete-keychain "$KEYCHAIN_PATH" || true
+            security delete-keychain "$KEYCHAIN_PATH" || true
           fi
           rm -f "$RUNNER_TEMP/certificate.p12"
           rm -f "$RUNNER_TEMP/profile.mobileprovision"
