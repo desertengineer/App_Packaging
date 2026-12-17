@@ -43,7 +43,7 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
-      
+
       - name: Select Xcode 26 with installed iOS platform
         shell: bash
         run: |
@@ -137,15 +137,17 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
-      - name: Bootstrap Capacitor local pod dependencies
+      - name: Install JS dependencies and sync Capacitor iOS
         working-directory: ${{ env.TARGET_DIR }}
         shell: bash
+        env:
+          COCOAPODS_DISABLE_STATS: "true"
         run: |
           set -Eeuo pipefail
-          if [[ ! -f "package.json" ]]; then
-            npm init -y
-          fi
-          npm install @capacitor/core @capacitor/ios capacitor-plugin-app-tracking-transparency --no-audit --no-fund
+          npm ci --no-audit --no-fund --progress=false
+          cp ios/App/Podfile /tmp/Podfile.custom
+          npx cap sync ios
+          cp /tmp/Podfile.custom ios/App/Podfile
 
       - name: Configure Info.plist
         working-directory: ${{ env.TARGET_DIR }}
