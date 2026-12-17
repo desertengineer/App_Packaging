@@ -1,0 +1,27 @@
+name: Upload Signed IPA to TestFlight
+
+on:
+  workflow_dispatch:
+
+jobs:
+  upload:
+    name: Upload ${{ vars.GENERIC_APP_NAME }} to TestFlight
+    runs-on: ubuntu-latest
+    environment: Dynamic-Environment
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify IPA exists
+        run: ls -lh "${{ vars.GENERIC_IPA_DIRECTORY }}/App.ipa"
+
+      - name: Upload IPA to TestFlight
+        uses: apple-actions/upload-testflight-build@v5
+        with:
+          app-path: ${{ vars.GENERIC_IPA_DIRECTORY }}/App.ipa
+          issuer-id: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          api-key-id: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          api-private-key: ${{ secrets.APP_STORE_CONNECT_KEY_CONTENT }}
+          backend: AppStoreAPI
+          wait-for-processing: 'false'
