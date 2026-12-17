@@ -16,12 +16,22 @@ jobs:
       - name: Verify IPA exists
         run: ls -lh "${{ vars.GENERIC_IPA_DIRECTORY }}/App.ipa"
 
+      - name: Decode API Private Key
+        id: decode_key
+        run: |
+          KEY_DECODED=$(printf '%s' "${{ secrets.APP_STORE_CONNECT_KEY_CONTENT }}" | base64 -d)
+          {
+            echo "key<<EOF"
+            printf '%s\n' "$KEY_DECODED"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Upload IPA to TestFlight
         uses: apple-actions/upload-testflight-build@v5
         with:
           app-path: ${{ vars.GENERIC_IPA_DIRECTORY }}/App.ipa
           issuer-id: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           api-key-id: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          api-private-key: ${{ secrets.APP_STORE_CONNECT_KEY_CONTENT }}
+          api-private-key: ${{ steps.decode_key.outputs.key }}
           backend: AppStoreAPI
           wait-for-processing: 'false'
