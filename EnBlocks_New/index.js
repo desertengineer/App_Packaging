@@ -15,6 +15,77 @@ const SUPPORTED_LANGUAGES = [
   { code: 'pt', label: 'Português', dir: 'ltr', flag: 'https://flagcdn.com/w40/pt.png' }
 ];
 
+// Canonical fallback configuration aligned with app.json so offline/fallback boots
+// preserve Commons/LevelIcons, Commons/Audio, Commons/Rewards, and selectedTopics.
+const DEFAULT_APP_CONFIG = {
+  appId: 'ENBLOCKS',
+  storageKey: 'ENBLOCKS_2026_STATE_V2',
+  appName: 'Magic Block Blitz 2026',
+  version: '2026.2.0',
+  defaultLanguage: 'en',
+  maxAdventureLevels: MAX_ADVENTURE_LEVELS,
+  boardSize: 9,
+  directories: {
+    commons: 'Commons',
+    audio: 'Commons/Audio',
+    backgrounds: 'Commons/Backgrounds',
+    langFlags: 'Commons/LangFlags',
+    levelIcons: 'Commons/LevelIcons',
+    adventureLevelIcons: 'Commons/LevelIcons',
+    levelPacksIcons: 'Commons/LevelPacksIcons',
+    bonusGamesIcons: 'Commons/BonusGamesIcons',
+    missionsIcons: 'Commons/MissionsIcons',
+    rewards: 'Commons/Rewards',
+    rewardIcons: 'Commons/Rewards'
+  },
+  assets: {
+    appIcon: 'app-icon.png',
+    favIcon: 'favicon.png',
+    ambientMusic: 'ambient1.mp3',
+    flyingIcons: ['💎', '🧩', '⭐', '👑', '🔷', '🔶']
+  },
+  selectedTopics: ['landmarks', 'flags', 'capitals']
+};
+
+function cloneDefaultConfig() {
+  try {
+    if (typeof structuredClone === 'function') return structuredClone(DEFAULT_APP_CONFIG);
+  } catch (_) {}
+  return JSON.parse(JSON.stringify(DEFAULT_APP_CONFIG));
+}
+
+function normalizeAppConfig(raw) {
+  const base = cloneDefaultConfig();
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const dirs = { ...base.directories, ...(src.directories || {}) };
+
+  // Canonicalize level icon and reward directory aliases
+  const resolvedLevelIcons = dirs.levelIcons || dirs.adventureLevelIcons || 'Commons/LevelIcons';
+  dirs.levelIcons = resolvedLevelIcons;
+  dirs.adventureLevelIcons = resolvedLevelIcons;
+
+  const resolvedRewards = dirs.rewards || dirs.rewardIcons || 'Commons/Rewards';
+  dirs.rewards = resolvedRewards;
+  dirs.rewardIcons = resolvedRewards;
+
+  dirs.audio = dirs.audio || 'Commons/Audio';
+
+  const assets = { ...base.assets, ...(src.assets || {}) };
+  assets.ambientMusic = assets.ambientMusic || 'ambient1.mp3';
+
+  const selectedTopics = Array.isArray(src.selectedTopics) && src.selectedTopics.length
+    ? src.selectedTopics.slice()
+    : base.selectedTopics.slice();
+
+  return {
+    ...base,
+    ...src,
+    directories: dirs,
+    assets,
+    selectedTopics
+  };
+}
+
 function loadShellState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -37,7 +108,7 @@ function loadShellState() {
 }
 
 let AppState = loadShellState();
-let AppConfigDB = {};
+let AppConfigDB = cloneDefaultConfig();
 let StringsDB = {};
 let MissionsDB = [];
 let LevelPackGamesDB = {};
@@ -67,12 +138,38 @@ function showToast(msg) {
    WEBAUDIO API (SFX + AMBIENT)
    ========================================================================== */
 let audioCtx = null;
+const ambientAudio = new Audio();
+ambientAudio.loop = true;
+
+function getCommonsAudioUrl(fileName = 'ambient1.mp3') {
+  const audioDir = AppConfigDB.directories?.audio || 'Commons/Audio';
+  const cleanDir = String(audioDir).replace(/^\/+|\/+$/g, '');
+  const cleanFile = String(fileName || 'ambient1.mp3').replace(/^\/+/, '');
+  return `./${cleanDir}/${encodeURIComponent(cleanFile)}`;
+}
+
+function syncAmbientAudio() {
+  const fileName = AppConfigDB.assets?.ambientMusic || 'ambient1.mp3';
+  const targetSrc = getCommonsAudioUrl(fileName);
+  if (!ambientAudio.src.endsWith(targetSrc.replace(/^\.\//, ''))) {
+    ambientAudio.src = targetSrc;
+  }
+  ambientAudio.muted = Boolean(AppState.ambientMuted);
+  ambientAudio.volume = Math.max(0, Math.min(1, Number(AppState.ambientVolume ?? 0.45)));
+  if (!AppState.ambientMuted && ambientAudio.volume > 0) {
+    ambientAudio.play().catch(() => {});
+  } else {
+    ambientAudio.pause();
+  }
+}
+
 function initAudio() {
   if (!audioCtx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (AC) audioCtx = new AC();
   }
   if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  syncAmbientAudio();
 }
 
 function playTone(freq = 520, type = 'sine', duration = 0.12) {
@@ -104,6 +201,7 @@ function syncAudioControlsUI() {
   if (ambSl) ambSl.value = Math.round(AppState.ambientVolume * 100);
   if (sfxVal) sfxVal.textContent = `${Math.round(AppState.sfxVolume * 100)}%`;
   if (ambVal) ambVal.textContent = `${Math.round(AppState.ambientVolume * 100)}%`;
+  syncAmbientAudio();
 }
 
 /* ==========================================================================
@@ -327,6 +425,26 @@ function resolveLocalizedValue(val, lang = AppState.lang, fallback = '') {
   return val[lang] || val[capKey] || val[lang.toUpperCase()] || val.en || val.En || Object.values(val)[0] || fallback;
 }
 
+/* Resolve Adventure level icons from Commons/LevelIcons */
+function getAdventureLevelIconUrl(levelNum, ext = 'png') {
+  const levelsDir =
+    AppConfigDB.directories?.levelIcons ||
+    AppConfigDB.directories?.adventureLevelIcons ||
+    'Commons/LevelIcons';
+  const cleanDir = String(levelsDir).replace(/^\/+|\/+$/g, '');
+  return `./${cleanDir}/level_${levelNum}.${ext}`;
+}
+
+/* Resolve Reward icons from Commons/Rewards */
+function getRewardIconUrl(rewardIndex = 0, ext = 'png') {
+  const rewardsDir =
+    AppConfigDB.directories?.rewards ||
+    AppConfigDB.directories?.rewardIcons ||
+    'Commons/Rewards';
+  const cleanDir = String(rewardsDir).replace(/^\/+|\/+$/g, '');
+  return `./${cleanDir}/reward_${rewardIndex + 1}.${ext}`;
+}
+
 function renderMissions() {
   const list = document.getElementById('missions-list');
   const badge = document.getElementById('missions-progress-badge');
@@ -399,11 +517,12 @@ function renderBonusGames() {
   grid.innerHTML = '';
   const items = Array.isArray(BonusGamesDB) && BonusGamesDB.length ? BonusGamesDB.slice(0, 12) : [];
   const iconsDir = AppConfigDB.directories?.bonusGamesIcons || 'Commons/BonusGamesIcons';
+  const topics = AppConfigDB.selectedTopics || ['landmarks', 'flags', 'capitals'];
   for (let i = 0; i < 12; i++) {
     const g = items[i] || {
       id: `bonus-${i + 1}`,
       title: `Bonus Game ${i + 1}`,
-      description: 'Puzzle & arcade bonus challenge.',
+      description: `Puzzle & arcade challenge (${topics[i % topics.length]}).`,
       image: '',
       url: 'https://bekeiratsoftwares.com'
     };
@@ -514,7 +633,6 @@ function renderPackGames(packNum) {
    ========================================================================== */
 const bgCanvas = document.getElementById('bg-canvas');
 const bgCtx = bgCanvas?.getContext('2d');
-const FLY_ICONS = ['💎', '🧩', '⭐', '👑', '🔷', '🔶'];
 let flyingIcons = [];
 
 function resizeBgCanvas() {
@@ -536,8 +654,11 @@ async function fetchJsonWithFallback(paths, fallback) {
 }
 
 function initFlyingIcons() {
+  const icons = Array.isArray(AppConfigDB.assets?.flyingIcons) && AppConfigDB.assets.flyingIcons.length
+    ? AppConfigDB.assets.flyingIcons
+    : DEFAULT_APP_CONFIG.assets.flyingIcons;
   flyingIcons = Array.from({ length: 12 }, (_, i) => ({
-    s: FLY_ICONS[i % FLY_ICONS.length],
+    s: icons[i % icons.length],
     x: Math.random() * window.innerWidth,
     y: Math.random() * window.innerHeight,
     vx: (Math.random() - 0.5) * 1.2,
@@ -846,9 +967,52 @@ function openLevelsMenu() {
     const unlocked = lvl <= AppState.maxLevel;
     const btn = document.createElement('button');
     btn.className = `level-node-btn ${unlocked ? '' : 'locked'}`;
-    btn.innerHTML = `<span>${unlocked ? '💎' : '🔒'} Level ${lvl}</span><span>Goal: ${LEVEL_TARGETS[lvl-1]}</span>`;
-    btn.onclick = () => unlocked ? startAdventureLevel(lvl) : showToast(`🔒 Complete Level ${lvl - 1} first!`);
-    const row = document.createElement('div'); row.className = 'level-node-row'; row.appendChild(btn); c.appendChild(row);
+
+    const leftWrap = document.createElement('span');
+    leftWrap.className = 'level-node-left';
+
+    const iconImg = document.createElement('img');
+    iconImg.className = 'level-node-icon';
+    iconImg.alt = `Level ${lvl} icon`;
+    iconImg.loading = 'eager';
+    iconImg.decoding = 'async';
+    iconImg.dataset.extStage = 'png';
+    iconImg.onerror = () => {
+      if (iconImg.dataset.extStage === 'png') {
+        iconImg.dataset.extStage = 'jpg';
+        iconImg.src = getAdventureLevelIconUrl(lvl, 'jpg');
+      } else if (iconImg.dataset.extStage === 'jpg') {
+        iconImg.dataset.extStage = 'webp';
+        iconImg.src = getAdventureLevelIconUrl(lvl, 'webp');
+      } else {
+        iconImg.replaceWith(createClosedLockSvg());
+      }
+    };
+    iconImg.src = getAdventureLevelIconUrl(lvl, 'png');
+
+    const labelSpan = document.createElement('span');
+    labelSpan.textContent = `Level ${lvl}`;
+
+    leftWrap.appendChild(iconImg);
+    if (!unlocked) {
+      const lockWrap = document.createElement('span');
+      lockWrap.className = 'level-node-lock';
+      lockWrap.appendChild(createClosedLockSvg());
+      leftWrap.appendChild(lockWrap);
+    }
+    leftWrap.appendChild(labelSpan);
+
+    const goalSpan = document.createElement('span');
+    goalSpan.textContent = `Goal: ${LEVEL_TARGETS[lvl - 1]}`;
+
+    btn.appendChild(leftWrap);
+    btn.appendChild(goalSpan);
+    btn.onclick = () => (unlocked ? startAdventureLevel(lvl) : showToast(`🔒 Complete Level ${lvl - 1} first!`));
+
+    const row = document.createElement('div');
+    row.className = 'level-node-row';
+    row.appendChild(btn);
+    c.appendChild(row);
   }
   document.getElementById('levels-screen')?.classList.remove('hidden-screen');
 }
@@ -952,19 +1116,22 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   try {
     const [cfg, s, m, lp, bg] = await Promise.all([
-      fetchJsonWithFallback(['./jsons/app.json', './app.json'], {}),
+      fetchJsonWithFallback(['./jsons/app.json', './app.json'], DEFAULT_APP_CONFIG),
       fetchJsonWithFallback(['./jsons/strings.json', './strings.json'], {}),
       fetchJsonWithFallback(['./jsons/missions.json', './missions.json'], []),
       fetchJsonWithFallback(['./jsons/LevelPackGames.json', './LevelPackGames.json'], {}),
       fetchJsonWithFallback(['./jsons/bonusGames.json', './bonusGames.json'], [])
     ]);
-    AppConfigDB = cfg || {};
+    AppConfigDB = normalizeAppConfig(cfg);
     StringsDB = s || {};
     MissionsDB = Array.isArray(m) ? m : (m?.missions || []);
     LevelPackGamesDB = lp || {};
     BonusGamesDB = Array.isArray(bg) ? bg : (bg?.games || []);
-  } catch (_) {}
+  } catch (_) {
+    AppConfigDB = cloneDefaultConfig();
+  }
 
+  initFlyingIcons();
   applyLanguage(AppState.lang);
   syncAudioControlsUI();
   saveShellState();
