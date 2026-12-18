@@ -15,25 +15,37 @@ const SUPPORTED_LANGUAGES = [
   { code: 'pt', label: 'Português', dir: 'ltr', flag: 'https://flagcdn.com/w40/pt.png' }
 ];
 
+function loadShellState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (_) {}
+  return {
+    lang: 'en',
+    level: 1,
+    maxLevel: 1,
+    score: 0,
+    bestScore: 0,
+    linesCleared: 0,
+    sfxMuted: false,
+    sfxVolume: 0.8,
+    ambientMuted: false,
+    ambientVolume: 0.45,
+    selectedPack: 1,
+    claimedMissions: []
+  };
+}
+
 let AppState = loadShellState();
 let AppConfigDB = {};
 let StringsDB = {};
 let MissionsDB = [];
 let LevelPackGamesDB = {};
 let BonusGamesDB = [];
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch (e) {}
-  return {
-    lang: 'en', level: 1, maxLevel: 1, score: 0, bestScore: 0,
-    linesCleared: 0, sfxMuted: false, sfxVolume: 0.8,
-    ambientMuted: false, ambientVolume: 0.45, selectedPack: 1
-  };
-}
+let ringOffset = 0;
 
 function saveShellState() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(AppState)); } catch (e) {}
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(AppState)); } catch (_) {}
   const pl = document.getElementById('play-level');
   const ps = document.getElementById('play-score');
   const pcs = document.getElementById('packs-current-score');
@@ -76,7 +88,7 @@ function playTone(freq = 520, type = 'sine', duration = 0.12) {
     gain.connect(audioCtx.destination);
     osc.start();
     osc.stop(audioCtx.currentTime + duration);
-  } catch (e) {}
+  } catch (_) {}
 }
 
 function syncAudioControlsUI() {
@@ -95,7 +107,7 @@ function syncAudioControlsUI() {
 }
 
 /* ==========================================================================
-   NAVIGATION (HOME <-> BLOCK BLITZ / BONUS / MISSIONS / LEADERBOARD / PACKS)
+   NAVIGATION
    ========================================================================== */
 function navigateTo(screenId) {
   try {
@@ -251,14 +263,27 @@ function applyLanguage(code) {
     StringsDB[meta.code.toUpperCase()] ||
     StringsDB[meta.code.charAt(0).toUpperCase() + meta.code.slice(1)] ||
     {};
+  const FALLBACK_LABELS = {
+    settingsTitle: 'SETTINGS & INFO',
+    selectLanguage: 'Select Language',
+    notifications: 'NOTIFICATIONS',
+    sfxMute: 'SFX Audio',
+    sfxVolume: 'SFX Volume',
+    ambientMute: 'Ambient Music',
+    ambientVolume: 'Ambient Volume',
+    ourGames: 'Our Games',
+    aboutUs: 'About Us',
+    privacyPolicy: 'Privacy Policy'
+  };
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
-    if (dict[key]) el.textContent = dict[key];
+    const val = dict[key] || FALLBACK_LABELS[key];
+    if (val) el.textContent = val;
   });
   const drawerTitle = document.getElementById('drawer-title');
   const langTitle = document.getElementById('lang-modal-title');
-  if (drawerTitle && !drawerTitle.textContent.trim()) drawerTitle.textContent = dict.settingsTitle || 'SETTINGS & INFO';
-  if (langTitle && !langTitle.textContent.trim()) langTitle.textContent = dict.selectLanguage || 'Select Language';
+  if (drawerTitle) drawerTitle.textContent = dict.settingsTitle || FALLBACK_LABELS.settingsTitle;
+  if (langTitle) langTitle.textContent = dict.selectLanguage || FALLBACK_LABELS.selectLanguage;
   const flagImg = document.getElementById('active-lang-flag-img');
   const codeSpan = document.getElementById('active-lang-code');
   if (flagImg) flagImg.src = meta.flag;
@@ -266,11 +291,106 @@ function applyLanguage(code) {
   saveShellState();
 }
 
+function createClosedLockSvg() {
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('width', '16');
+  svg.setAttribute('height', '16');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2.3');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+
+  const body = document.createElementNS(svgNS, 'rect');
+  body.setAttribute('x', '4');
+  body.setAttribute('y', '11');
+  body.setAttribute('width', '16');
+  body.setAttribute('height', '10');
+  body.setAttribute('rx', '2');
+  body.setAttribute('fill', 'rgba(254, 240, 138, 0.25)');
+
+  const shackle = document.createElementNS(svgNS, 'path');
+  shackle.setAttribute('d', 'M8 11V7a4 4 0 0 1 8 0v4');
+
+  svg.appendChild(shackle);
+  svg.appendChild(body);
+  return svg;
+}
+
 function resolveLocalizedValue(val, lang = AppState.lang, fallback = '') {
   if (!val) return fallback;
   if (typeof val === 'string') return val;
   const capKey = lang.charAt(0).toUpperCase() + lang.slice(1);
   return val[lang] || val[capKey] || val[lang.toUpperCase()] || val.en || val.En || Object.values(val)[0] || fallback;
+}
+
+function renderMissions() {
+  const list = document.getElementById('missions-list');
+  const badge = document.getElementById('missions-progress-badge');
+  if (!list) return;
+  const claimed = new Set(AppState.claimedMissions || []);
+  const missions = Array.isArray(MissionsDB) && MissionsDB.length ? MissionsDB : [
+    { id: 'm1', type: 'score', target: 500, reward: '+100 pts', targetScreen: 'screen-play', title: 'First Sparkle', description: 'Score 500 total points.' },
+    { id: 'm2', type: 'lines', target: 5, reward: '+150 pts', targetScreen: 'screen-play', title: 'Line Sweeper', description: 'Clear 5 full rows or columns.' }
+  ];
+  let doneCount = 0;
+  list.innerHTML = '';
+  missions.forEach((m, idx) => {
+    const id = m.id || `m-${idx + 1}`;
+    const current = m.type === 'lines' ? AppState.linesCleared : m.type === 'level' ? AppState.maxLevel : AppState.score;
+    const isDone = current >= (m.target || 1);
+    const isClaimed = claimed.has(id);
+    if (isDone) doneCount++;
+    const title = resolveLocalizedValue(m.title, AppState.lang, `Mission ${idx + 1}`);
+    const desc = resolveLocalizedValue(m.description, AppState.lang, '');
+    const row = document.createElement('div');
+    row.className = 'mission-strip';
+    row.innerHTML = `<div><strong>${title}</strong><div><small>${desc}</small></div><small>${Math.min(current, m.target || 1)} / ${m.target || 1} • ${m.reward || ''}</small></div>`;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `mission-action-btn ${isClaimed ? 'completed' : ''}`;
+    btn.textContent = isClaimed ? 'CLAIMED' : isDone ? 'CLAIM' : 'GO';
+    btn.onclick = () => {
+      if (isDone && !isClaimed) {
+        claimed.add(id);
+        AppState.claimedMissions = Array.from(claimed);
+        AppState.score += 100;
+        AppState.bestScore = Math.max(AppState.bestScore, AppState.score);
+        saveShellState();
+        showToast('🎯 Mission reward claimed (+100 pts)!');
+        renderMissions();
+      } else {
+        navigateTo(m.targetScreen || 'screen-play');
+      }
+    };
+    row.appendChild(btn);
+    list.appendChild(row);
+  });
+  if (badge) badge.textContent = `${doneCount} / ${missions.length}`;
+}
+
+function renderLeaderboard() {
+  const bestEl = document.getElementById('lb-personal-best');
+  const maxEl = document.getElementById('lb-max-level');
+  const list = document.getElementById('leaderboard-list');
+  if (bestEl) bestEl.textContent = AppState.bestScore.toLocaleString();
+  if (maxEl) maxEl.textContent = AppState.maxLevel;
+  if (!list) return;
+  const entries = [
+    { name: 'You', score: AppState.bestScore, level: AppState.maxLevel, isPlayer: true },
+    { name: 'RoyalBot AI', score: 4200, level: 5 },
+    { name: 'JewelMaster', score: 2950, level: 4 },
+    { name: 'GridRunner', score: 1600, level: 2 }
+  ].sort((a, b) => b.score - a.score);
+  list.innerHTML = entries.map((e, i) => `
+    <div class="lb-row ${e.isPlayer ? 'player-row' : ''}">
+      <strong>#${i + 1} ${e.name}</strong>
+      <span>Lv.${e.level} • ${e.score.toLocaleString()} pts</span>
+    </div>
+  `).join('');
 }
 
 function renderBonusGames() {
@@ -313,6 +433,7 @@ function renderBonusGames() {
     grid.appendChild(card);
   }
 }
+
 function renderLevelPacks() {
   const grid = document.getElementById('level-packs-grid');
   if (!grid) return;
@@ -330,12 +451,18 @@ function renderLevelPacks() {
       <img class="pack-card-icon" src="${iconUrl}" alt="Level Pack ${p}" />
       <small class="pack-card-status">${unlocked ? 'Unlocked • Tap to Open' : `Collect ${reqScore} pts to unlock`}</small>
     `;
+    if (!unlocked) {
+      const lockBadge = document.createElement('span');
+      lockBadge.className = 'pack-lock-badge';
+      lockBadge.appendChild(createClosedLockSvg());
+      card.appendChild(lockBadge);
+    }
     const imgEl = card.querySelector('img');
     if (imgEl) {
       imgEl.onerror = () => {
         imgEl.src = unlocked
-          ? `https://placehold.co/240x160/0f172a/38bdf8?text=Pack+${p}`
-          : `https://placehold.co/240x160/1e293b/94a3b8?text=Locked`;
+          ? `https://placehold.co/320x220/0f172a/38bdf8?text=Pack+${p}`
+          : `https://placehold.co/320x220/1e293b/94a3b8?text=Locked`;
       };
     }
     card.addEventListener('click', () => {
@@ -383,12 +510,21 @@ function renderPackGames(packNum) {
 }
 
 /* ==========================================================================
-   120 FPS COAXIAL CIRCLES + FLYING ICONS CANVAS (FROM GEOGRAPHY SHELL)
+   120 FPS COAXIAL CIRCLES + FLYING ICONS CANVAS
    ========================================================================== */
 const bgCanvas = document.getElementById('bg-canvas');
 const bgCtx = bgCanvas?.getContext('2d');
 const FLY_ICONS = ['💎', '🧩', '⭐', '👑', '🔷', '🔶'];
 let flyingIcons = [];
+
+function resizeBgCanvas() {
+  if (!bgCanvas) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  bgCanvas.width = Math.floor(window.innerWidth * dpr);
+  bgCanvas.height = Math.floor(window.innerHeight * dpr);
+  if (bgCtx) bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
 async function fetchJsonWithFallback(paths, fallback) {
   for (const p of paths) {
     try {
@@ -768,7 +904,7 @@ function endVsGame(title, score, color) {
   isGameEnded = true; clearTimeout(robotTurnTimeout);
   if (title === 'You Win!') addSingleScore(500);
   const t = document.getElementById('game-over-title');
-  t.innerText = title; t.className = `text-5xl bold-stroke mb-2 ${color === 'green' ? 'text-emerald-400' : 'text-rose-500'}`;
+  t.innerText = title; t.className = `bb-title ${color === 'green' ? 'text-emerald-400' : 'text-rose-500'}`;
   document.getElementById('final-score').innerText = score.toLocaleString();
   document.getElementById('game-over-screen')?.classList.remove('hidden-screen');
 }
@@ -827,7 +963,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     MissionsDB = Array.isArray(m) ? m : (m?.missions || []);
     LevelPackGamesDB = lp || {};
     BonusGamesDB = Array.isArray(bg) ? bg : (bg?.games || []);
-  } catch (e) {}
+  } catch (_) {}
 
   applyLanguage(AppState.lang);
   syncAudioControlsUI();
