@@ -11,7 +11,7 @@ ENBLOCKS 2026 — GEOGRAPHY TRIVIA SHELL + MAGIC BLOCK BLITZ STYLES
 --text-main: #f8fafc;
 }
 
-{
+* {
 box-sizing: border-box;
 -webkit-tap-highlight-color: transparent;
 }
@@ -845,7 +845,9 @@ color: #fef3c7;
 font-size: 0.78rem;
 line-height: 1.25;
 display: -webkit-box;
+line-clamp: 3;
 -webkit-line-clamp: 3;
+line-clamp: 3;
 -webkit-box-orient: vertical;
 overflow: hidden;
 }
@@ -1018,6 +1020,7 @@ color: #ecfdf5;
 font-size: 0.78rem;
 line-height: 1.25;
 display: -webkit-box;
+line-clamp: 3;
 -webkit-line-clamp: 3;
 -webkit-box-orient: vertical;
 overflow: hidden;
