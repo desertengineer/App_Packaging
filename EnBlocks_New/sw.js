@@ -1,4 +1,4 @@
-const CACHE_NAME = 'enblocks-2026-v1';
+const CACHE_NAME = 'enblocks-2026-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
