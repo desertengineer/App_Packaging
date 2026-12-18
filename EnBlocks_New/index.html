@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link id="dynamic-favicon" rel="icon" href="./assets/icon.png" />
     <link rel="manifest" href="./manifest.json" />
-    <title>ENBLOCKS 2026 - Magic Block Blitz</title>
+    <title>{{APP_TITLE}}</title>
     <link rel="stylesheet" href="index.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 </head>
@@ -32,6 +32,10 @@
 
             <div class="drawer-content">
                 <div class="control-group">
+                    <div class="control-row">
+                        <span data-i18n="notificationsMute">Notifications</span>
+                        <button id="notif-mute-btn" class="toggle-btn focusable" aria-pressed="false">ON</button>
+                    </div>
                     <div class="control-row">
                         <span data-i18n="sfxMute">SFX Audio</span>
                         <button id="sfx-mute-btn" class="toggle-btn focusable" aria-pressed="false">ON</button>
@@ -65,11 +69,11 @@
                         <span>↗</span>
                     </button>
                     <button class="drawer-link-btn focusable"
-                        data-external-url="https://bekeiratsoftwares.com/pages/about.html">
+                        data-external-url="{{ABOUT_URL}}">
                         <span data-i18n="aboutUs">About Us</span>
                         <span>↗</span>
                     </button>
-                    <button class="drawer-link-btn focusable" data-external-url="https://bekeiratsoftwares.com/privacy">
+                    <button class="drawer-link-btn focusable" data-external-url="{{PRIVACY_URL}}">
                         <span data-i18n="privacyPolicy">Privacy Policy</span>
                         <span>↗</span>
                     </button>
@@ -100,9 +104,8 @@
                     <button id="close-notif-btn" class="icon-btn focusable" aria-label="Close Notifications">✕</button>
                 </div>
                 <div class="modal-body" id="notif-list">
-                    <div class="notif-item" data-i18n="notif1">💎 Royal Jewel Progression (Levels 1–10) active!</div>
-                    <div class="notif-item" data-i18n="notif2">📦 Clear block lines and earn points to unlock all 10
-                        Level Packs!</div>
+                    <div class="notif-item" data-i18n="notif1">{{NOTIF_ITEM_1}}</div>
+                    <div class="notif-item" data-i18n="notif2">{{NOTIF_ITEM_2}}</div>
                 </div>
             </div>
         </div>
@@ -140,10 +143,10 @@
             <main class="home-main">
                 <div class="hero-container">
                     <div class="hero-icon-wrapper">
-                        <img id="hero-app-icon" src="./assets/icon.png" alt="ENBLOCKS 2026 Icon" width="512"
+                        <img id="hero-app-icon" src="./assets/icon.png" alt="{{APP_TITLE}} Icon" width="512"
                             height="512" />
                     </div>
-                    <h1 id="home-app-title" class="game-title" data-i18n="appTitle">ENBLOCKS 2026</h1>
+                    <h1 id="home-app-title" class="game-title" data-i18n="appTitle">{{APP_TITLE}}</h1>
                 </div>
 
                 <nav class="home-menu-buttons">
@@ -167,7 +170,7 @@
             </main>
 
             <footer class="app-footer" data-i18n="footer">
-                Bekeirat Software - 2026
+                {{FOOTER_TEXT}}
             </footer>
         </section>
 
@@ -181,9 +184,7 @@
 
                 <button id="play-level-counter-btn" class="play-stats crystal-chip accent-blue focusable"
                     title="Open Adventure Levels">
-                    <span><span data-i18n="level">LEVEL</span>: <strong id="play-level">1</strong></span>
-                    <span class="divider">|</span>
-                    <span><span data-i18n="score">SCORE</span>: <strong id="play-score">0</strong></span>
+                    <span id="level-progress-label"><span data-i18n="level">LEVEL</span>: <strong id="play-level">1</strong></span>
                 </button>
 
                 <button id="open-level-packs-btn" class="crystal-chip accent-yellow focusable"
@@ -197,10 +198,10 @@
                 <div id="start-screen" class="bb-overlay">
                     <div class="start-hero-badge">
                         <i class="fa-solid fa-gem text-amber-300 text-2xl"></i>
-                        <span class="start-hero-label">MAGIC BLOCK BLITZ 2026</span>
+                        <span class="start-hero-label">{{TOPIC_BADGE}}</span>
                     </div>
-                    <h2 class="bb-title">ENBLOCKS</h2>
-                    <p class="bb-subtitle">Royal Jewel 9×9 Adventure &amp; Arcade</p>
+                    <h2 class="bb-title">{{APP_TITLE}}</h2>
+                    <p class="bb-subtitle">{{DEFAULT_PROMPT}}</p>
 
                     <div class="menu-buttons-group">
                         <button onclick="startGame('classic')" class="btn-3d btn-green">
@@ -308,7 +309,7 @@
                 <div id="game-ui" class="bb-game-ui hidden opacity-0 pointer-events-none">
                     <div class="bb-hud">
                         <div class="hud-pill">
-                            <small>SCORE</small>
+                            <small data-i18n="score">SCORE</small>
                             <strong id="current-score">0</strong>
                         </div>
                         <div class="hud-pill">
@@ -449,7 +450,7 @@
                 <span class="crystal-chip">🎮</span>
             </header>
             <main class="scroll-main">
-                <div id="pack-games-grid" class="pack-games-grid"></div>
+                <div id="pack-games-grid" class="pack-games-grid-2x4"></div>
             </main>
         </section>
     </div>

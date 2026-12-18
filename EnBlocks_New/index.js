@@ -15,8 +15,44 @@ const SUPPORTED_LANGUAGES = [
   { code: 'pt', label: 'Português', dir: 'ltr', flag: 'https://flagcdn.com/w40/pt.png' }
 ];
 
-// Canonical fallback configuration aligned with app.json so offline/fallback boots
-// preserve Commons/LevelIcons, Commons/Audio, Commons/Rewards, and selectedTopics.
+const FALLBACK_LABELS = {
+  appTitle: 'Magic Block Blitz 2026',
+  settingsTitle: 'SETTINGS & INFO',
+  selectLanguage: 'Select Language',
+  notifications: 'NOTIFICATIONS',
+  notificationsMute: 'Notifications',
+  noNotifications: 'No new notifications right now.',
+  sfxMute: 'SFX Audio',
+  sfxVolume: 'SFX Volume',
+  ambientMute: 'Ambient Music',
+  ambientVolume: 'Ambient Volume',
+  ourGames: 'Our Games',
+  aboutUs: 'About Us',
+  privacyPolicy: 'Privacy Policy',
+  level: 'LEVEL',
+  score: 'SCORE',
+  levelPacksTitle: 'LEVEL PACKS',
+  packLabel: 'Level Pack',
+  unlockedLabel: 'Unlocked • Tap to Open',
+  collectToUnlock: 'Collect {score} pts to unlock',
+  levelProgress: 'Level {level}: {current}/{total}',
+  levelClearedBonus: '🏆 Level {level} Cleared! +{bonus} bonus {score}',
+  levelCompletedAllTopics: 'Level {level} completed across all topics!',
+  missionCompleteToast: '🎯 Mission reward claimed (+100 pts)!',
+  packUnlockedToast: '💎 Level Pack {level} Unlocked!',
+  completePrevLevelToast: '🔒 Complete Level {level} first!',
+  unlockPackToast: '🔒 Collect {score} pts to unlock Pack {pack}!',
+  noShufflesToast: 'No free shuffles left',
+  footer: 'Bekeirat Software - 2026'
+};
+
+function sanitizePlaceholderToken(val, fallback = '') {
+  if (typeof val !== 'string') return fallback;
+  const trimmed = val.trim();
+  if (!trimmed || /\{\{[A-Z0-9_]+\}\}/.test(trimmed)) return fallback;
+  return trimmed;
+}
+
 const DEFAULT_APP_CONFIG = {
   appId: 'ENBLOCKS',
   storageKey: 'ENBLOCKS_2026_STATE_V2',
@@ -59,27 +95,34 @@ function normalizeAppConfig(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
   const dirs = { ...base.directories, ...(src.directories || {}) };
 
-  // Canonicalize level icon and reward directory aliases
-  const resolvedLevelIcons = dirs.levelIcons || dirs.adventureLevelIcons || 'Commons/LevelIcons';
+  const resolvedLevelIcons =
+    sanitizePlaceholderToken(dirs.levelIcons) ||
+    sanitizePlaceholderToken(dirs.adventureLevelIcons) ||
+    'Commons/LevelIcons';
   dirs.levelIcons = resolvedLevelIcons;
   dirs.adventureLevelIcons = resolvedLevelIcons;
 
-  const resolvedRewards = dirs.rewards || dirs.rewardIcons || 'Commons/Rewards';
+  const resolvedRewards =
+    sanitizePlaceholderToken(dirs.rewards) ||
+    sanitizePlaceholderToken(dirs.rewardIcons) ||
+    'Commons/Rewards';
   dirs.rewards = resolvedRewards;
   dirs.rewardIcons = resolvedRewards;
-
-  dirs.audio = dirs.audio || 'Commons/Audio';
+  dirs.audio = sanitizePlaceholderToken(dirs.audio) || 'Commons/Audio';
 
   const assets = { ...base.assets, ...(src.assets || {}) };
-  assets.ambientMusic = assets.ambientMusic || 'ambient1.mp3';
+  assets.ambientMusic = sanitizePlaceholderToken(assets.ambientMusic) || 'ambient1.mp3';
 
-  const selectedTopics = Array.isArray(src.selectedTopics) && src.selectedTopics.length
-    ? src.selectedTopics.slice()
-    : base.selectedTopics.slice();
+  const rawTopics = Array.isArray(src.selectedTopics) ? src.selectedTopics : base.selectedTopics;
+  const cleanTopics = rawTopics
+    .map(t => sanitizePlaceholderToken(String(t || ''), ''))
+    .filter(Boolean);
+  const selectedTopics = cleanTopics.length ? cleanTopics : base.selectedTopics.slice();
 
   return {
     ...base,
     ...src,
+    appName: sanitizePlaceholderToken(src.appName, base.appName),
     directories: dirs,
     assets,
     selectedTopics
@@ -102,6 +145,8 @@ function loadShellState() {
     sfxVolume: 0.8,
     ambientMuted: false,
     ambientVolume: 0.45,
+    notificationsMuted: false,
+    readNotificationIds: [],
     selectedPack: 1,
     claimedMissions: []
   };
@@ -113,7 +158,26 @@ let StringsDB = {};
 let MissionsDB = [];
 let LevelPackGamesDB = {};
 let BonusGamesDB = [];
+let NotificationsDB = [];
 let ringOffset = 0;
+
+function t(key) {
+  const code = AppState.lang || 'en';
+  const dict =
+    StringsDB[code] ||
+    StringsDB[code.toUpperCase()] ||
+    StringsDB[code.charAt(0).toUpperCase() + code.slice(1)] ||
+    {};
+  return dict[key] ?? FALLBACK_LABELS[key] ?? key;
+}
+
+function tf(key, params = {}) {
+  let template = String(t(key));
+  Object.entries(params).forEach(([k, v]) => {
+    template = template.replaceAll(`{${k}}`, String(v));
+  });
+  return template;
+}
 
 function saveShellState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(AppState)); } catch (_) {}
@@ -126,6 +190,7 @@ function saveShellState() {
 }
 
 function showToast(msg) {
+  if (AppState.notificationsMuted) return;
   const el = document.getElementById('toast-banner');
   if (!el) return;
   el.textContent = msg;
@@ -191,17 +256,122 @@ function playTone(freq = 520, type = 'sine', duration = 0.12) {
 function syncAudioControlsUI() {
   const sfxBtn = document.getElementById('sfx-mute-btn');
   const ambBtn = document.getElementById('ambient-mute-btn');
+  const notifBtn = document.getElementById('notif-mute-btn');
   const sfxSl = document.getElementById('sfx-volume-slider');
   const ambSl = document.getElementById('ambient-volume-slider');
   const sfxVal = document.getElementById('sfx-volume-val');
   const ambVal = document.getElementById('ambient-volume-val');
   if (sfxBtn) { sfxBtn.textContent = AppState.sfxMuted ? 'MUTED' : 'ON'; sfxBtn.classList.toggle('muted', AppState.sfxMuted); }
   if (ambBtn) { ambBtn.textContent = AppState.ambientMuted ? 'MUTED' : 'ON'; ambBtn.classList.toggle('muted', AppState.ambientMuted); }
+  if (notifBtn) {
+    const muted = Boolean(AppState.notificationsMuted);
+    notifBtn.textContent = muted ? 'MUTED' : 'ON';
+    notifBtn.classList.toggle('muted', muted);
+    notifBtn.setAttribute('aria-pressed', String(muted));
+  }
   if (sfxSl) sfxSl.value = Math.round(AppState.sfxVolume * 100);
   if (ambSl) ambSl.value = Math.round(AppState.ambientVolume * 100);
   if (sfxVal) sfxVal.textContent = `${Math.round(AppState.sfxVolume * 100)}%`;
   if (ambVal) ambVal.textContent = `${Math.round(AppState.ambientVolume * 100)}%`;
   syncAmbientAudio();
+  updateNotifDot();
+}
+
+/* ==========================================================================
+   SINGLE CANONICAL CLOSED LOCK SVG (LARGE PACK LOCK + COMPACT ICON)
+   ========================================================================== */
+function createClosedLockSvg(variant = 'compact') {
+  const isLarge = variant === 'large';
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', isLarge ? '2.1' : '2.3');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', isLarge ? 'pack-lock-svg' : 'compact-lock-svg');
+  if (!isLarge) {
+    svg.setAttribute('width', '16');
+    svg.setAttribute('height', '16');
+  }
+
+  const body = document.createElementNS(svgNS, 'rect');
+  body.setAttribute('x', '4');
+  body.setAttribute('y', '11');
+  body.setAttribute('width', '16');
+  body.setAttribute('height', '10');
+  body.setAttribute('rx', '2');
+  body.setAttribute('fill', 'rgba(254, 240, 138, 0.25)');
+
+  const shackle = document.createElementNS(svgNS, 'path');
+  shackle.setAttribute('d', 'M8 11V7a4 4 0 0 1 8 0v4');
+
+  const keyhole = document.createElementNS(svgNS, 'circle');
+  keyhole.setAttribute('cx', '12');
+  keyhole.setAttribute('cy', '16');
+  keyhole.setAttribute('r', '1.3');
+  keyhole.setAttribute('fill', 'currentColor');
+
+  svg.appendChild(shackle);
+  svg.appendChild(body);
+  svg.appendChild(keyhole);
+  return svg;
+}
+
+/* ==========================================================================
+   NOTIFICATIONS FEED (#notif-list)
+   ========================================================================== */
+function getActiveNotifications() {
+  const now = Date.now();
+  return (NotificationsDB || []).filter(n => {
+    if (!n?.expiresAt) return true;
+    const exp = Date.parse(n.expiresAt);
+    return Number.isNaN(exp) || exp > now;
+  });
+}
+
+function updateNotifDot() {
+  const dot = document.querySelector('#open-notif-btn .notif-dot');
+  if (!dot) return;
+  if (AppState.notificationsMuted) {
+    dot.classList.add('hidden');
+    return;
+  }
+  const readSet = new Set(AppState.readNotificationIds || []);
+  const active = getActiveNotifications();
+  const hasUnread = active.some((n, idx) => !readSet.has(n.id || `notif-${idx}`));
+  dot.classList.toggle('hidden', !hasUnread && active.length === 0);
+}
+
+function renderNotificationsModal() {
+  const list = document.getElementById('notif-list');
+  if (!list) return;
+  const active = getActiveNotifications();
+  if (!active.length) {
+    list.innerHTML = `<div class="notif-item">${t('noNotifications')}</div>`;
+    return;
+  }
+  const readSet = new Set(AppState.readNotificationIds || []);
+  list.innerHTML = '';
+  active.forEach((n, idx) => {
+    const id = n.id || `notif-${idx}`;
+    readSet.add(id);
+    const title = resolveLocalizedValue(n.title, AppState.lang, '');
+    const msg = resolveLocalizedValue(n.message, AppState.lang, '');
+    const item = document.createElement('div');
+    item.className = 'notif-item';
+    item.innerHTML = title ? `<strong>${title}</strong><div>${msg}</div>` : `<div>${msg}</div>`;
+    if (n.url) {
+      item.style.cursor = 'pointer';
+      item.addEventListener('click', () => window.open(n.url, '_blank', 'noopener'));
+    }
+    list.appendChild(item);
+  });
+  AppState.readNotificationIds = Array.from(readSet);
+  saveShellState();
+  updateNotifDot();
 }
 
 /* ==========================================================================
@@ -263,8 +433,7 @@ function openLanguageModal() {
   const list = document.getElementById('language-options-list');
   const titleEl = document.getElementById('lang-modal-title');
   if (!modal || !list) return;
-  const dict = StringsDB[AppState.lang] || StringsDB[AppState.lang?.toUpperCase()] || {};
-  if (titleEl) titleEl.textContent = dict.selectLanguage || 'Select Language';
+  if (titleEl) titleEl.textContent = t('selectLanguage');
   list.innerHTML = SUPPORTED_LANGUAGES.map(
     l => `<button type="button" class="lang-choice-btn" data-lang="${l.code}"><img src="${l.flag}" alt="${l.label}" /><span>${l.label}</span></button>`
   ).join('');
@@ -315,6 +484,7 @@ function bindDelegatedShellEvents() {
 
     if (event.target.closest('#open-notif-btn')) {
       event.preventDefault();
+      renderNotificationsModal();
       document.getElementById('notifications-modal')?.classList.remove('hidden');
       return;
     }
@@ -345,8 +515,8 @@ function bindDelegatedShellEvents() {
     const extBtn = event.target.closest('[data-external-url]');
     if (extBtn) {
       event.preventDefault();
-      const url = extBtn.getAttribute('data-external-url');
-      if (url) window.open(url, '_blank', 'noopener');
+      const url = sanitizePlaceholderToken(extBtn.getAttribute('data-external-url'), 'https://bekeiratsoftwares.com');
+      window.open(url, '_blank', 'noopener');
     }
   });
 }
@@ -356,76 +526,37 @@ function applyLanguage(code) {
   AppState.lang = meta.code;
   document.documentElement.lang = meta.code;
   document.documentElement.dir = meta.dir;
-  const dict =
-    StringsDB[meta.code] ||
-    StringsDB[meta.code.toUpperCase()] ||
-    StringsDB[meta.code.charAt(0).toUpperCase() + meta.code.slice(1)] ||
-    {};
-  const FALLBACK_LABELS = {
-    settingsTitle: 'SETTINGS & INFO',
-    selectLanguage: 'Select Language',
-    notifications: 'NOTIFICATIONS',
-    sfxMute: 'SFX Audio',
-    sfxVolume: 'SFX Volume',
-    ambientMute: 'Ambient Music',
-    ambientVolume: 'Ambient Volume',
-    ourGames: 'Our Games',
-    aboutUs: 'About Us',
-    privacyPolicy: 'Privacy Policy'
-  };
+
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
-    const val = dict[key] || FALLBACK_LABELS[key];
+    const val = t(key);
     if (val) el.textContent = val;
   });
+
   const drawerTitle = document.getElementById('drawer-title');
   const langTitle = document.getElementById('lang-modal-title');
-  if (drawerTitle) drawerTitle.textContent = dict.settingsTitle || FALLBACK_LABELS.settingsTitle;
-  if (langTitle) langTitle.textContent = dict.selectLanguage || FALLBACK_LABELS.selectLanguage;
+  if (drawerTitle) drawerTitle.textContent = t('settingsTitle');
+  if (langTitle) langTitle.textContent = t('selectLanguage');
+
   const flagImg = document.getElementById('active-lang-flag-img');
   const codeSpan = document.getElementById('active-lang-code');
   if (flagImg) flagImg.src = meta.flag;
   if (codeSpan) codeSpan.textContent = meta.code.toUpperCase();
+
+  if (!document.getElementById('notifications-modal')?.classList.contains('hidden')) {
+    renderNotificationsModal();
+  }
   saveShellState();
-}
-
-function createClosedLockSvg() {
-  const svgNS = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(svgNS, 'svg');
-  svg.setAttribute('width', '16');
-  svg.setAttribute('height', '16');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('fill', 'none');
-  svg.setAttribute('stroke', 'currentColor');
-  svg.setAttribute('stroke-width', '2.3');
-  svg.setAttribute('stroke-linecap', 'round');
-  svg.setAttribute('stroke-linejoin', 'round');
-  svg.setAttribute('aria-hidden', 'true');
-
-  const body = document.createElementNS(svgNS, 'rect');
-  body.setAttribute('x', '4');
-  body.setAttribute('y', '11');
-  body.setAttribute('width', '16');
-  body.setAttribute('height', '10');
-  body.setAttribute('rx', '2');
-  body.setAttribute('fill', 'rgba(254, 240, 138, 0.25)');
-
-  const shackle = document.createElementNS(svgNS, 'path');
-  shackle.setAttribute('d', 'M8 11V7a4 4 0 0 1 8 0v4');
-
-  svg.appendChild(shackle);
-  svg.appendChild(body);
-  return svg;
 }
 
 function resolveLocalizedValue(val, lang = AppState.lang, fallback = '') {
   if (!val) return fallback;
-  if (typeof val === 'string') return val;
+  if (typeof val === 'string') return sanitizePlaceholderToken(val, fallback);
   const capKey = lang.charAt(0).toUpperCase() + lang.slice(1);
-  return val[lang] || val[capKey] || val[lang.toUpperCase()] || val.en || val.En || Object.values(val)[0] || fallback;
+  const raw = val[lang] || val[capKey] || val[lang.toUpperCase()] || val.en || val.En || Object.values(val)[0] || fallback;
+  return sanitizePlaceholderToken(String(raw || ''), fallback);
 }
 
-/* Resolve Adventure level icons from Commons/LevelIcons */
 function getAdventureLevelIconUrl(levelNum, ext = 'png') {
   const levelsDir =
     AppConfigDB.directories?.levelIcons ||
@@ -433,16 +564,6 @@ function getAdventureLevelIconUrl(levelNum, ext = 'png') {
     'Commons/LevelIcons';
   const cleanDir = String(levelsDir).replace(/^\/+|\/+$/g, '');
   return `./${cleanDir}/level_${levelNum}.${ext}`;
-}
-
-/* Resolve Reward icons from Commons/Rewards */
-function getRewardIconUrl(rewardIndex = 0, ext = 'png') {
-  const rewardsDir =
-    AppConfigDB.directories?.rewards ||
-    AppConfigDB.directories?.rewardIcons ||
-    'Commons/Rewards';
-  const cleanDir = String(rewardsDir).replace(/^\/+|\/+$/g, '');
-  return `./${cleanDir}/reward_${rewardIndex + 1}.${ext}`;
 }
 
 function renderMissions() {
@@ -478,7 +599,7 @@ function renderMissions() {
         AppState.score += 100;
         AppState.bestScore = Math.max(AppState.bestScore, AppState.score);
         saveShellState();
-        showToast('🎯 Mission reward claimed (+100 pts)!');
+        showToast(t('missionCompleteToast'));
         renderMissions();
       } else {
         navigateTo(m.targetScreen || 'screen-play');
@@ -506,7 +627,7 @@ function renderLeaderboard() {
   list.innerHTML = entries.map((e, i) => `
     <div class="lb-row ${e.isPlayer ? 'player-row' : ''}">
       <strong>#${i + 1} ${e.name}</strong>
-      <span>Lv.${e.level} • ${e.score.toLocaleString()} pts</span>
+      <span>${t('level')} ${e.level} • ${e.score.toLocaleString()}</span>
     </div>
   `).join('');
 }
@@ -561,31 +682,43 @@ function renderLevelPacks() {
   for (let p = 1; p <= MAX_ADVENTURE_LEVELS; p++) {
     const reqScore = (p - 1) * 500;
     const unlocked = p === 1 || AppState.bestScore >= reqScore || p <= AppState.maxLevel;
-    const iconUrl = `./${packsDir.replace(/^\/+/, '')}/LevelPack_${p}.png`;
     const card = document.createElement('button');
     card.type = 'button';
     card.className = `pack-card ${unlocked ? 'unlocked' : 'locked'}`;
-    card.innerHTML = `
-      <strong>Level Pack ${p}</strong>
-      <img class="pack-card-icon" src="${iconUrl}" alt="Level Pack ${p}" />
-      <small class="pack-card-status">${unlocked ? 'Unlocked • Tap to Open' : `Collect ${reqScore} pts to unlock`}</small>
-    `;
-    if (!unlocked) {
-      const lockBadge = document.createElement('span');
-      lockBadge.className = 'pack-lock-badge';
-      lockBadge.appendChild(createClosedLockSvg());
-      card.appendChild(lockBadge);
-    }
-    const imgEl = card.querySelector('img');
-    if (imgEl) {
+
+    const titleEl = document.createElement('strong');
+    titleEl.textContent = `${t('packLabel')} ${p}`;
+    card.appendChild(titleEl);
+
+    if (unlocked) {
+      const iconUrl = `./${packsDir.replace(/^\/+/, '')}/LevelPack_${p}.png`;
+      const imgEl = document.createElement('img');
+      imgEl.className = 'pack-icon-img';
+      imgEl.src = iconUrl;
+      imgEl.alt = `${t('packLabel')} ${p}`;
       imgEl.onerror = () => {
-        imgEl.src = unlocked
-          ? `https://placehold.co/320x220/0f172a/38bdf8?text=Pack+${p}`
-          : `https://placehold.co/320x220/1e293b/94a3b8?text=Locked`;
+        imgEl.src = `https://placehold.co/320x220/0f172a/38bdf8?text=Pack+${p}`;
       };
+      card.appendChild(imgEl);
+    } else {
+      const lockSlot = document.createElement('div');
+      lockSlot.className = 'pack-lock-slot';
+      lockSlot.appendChild(createClosedLockSvg('large'));
+      card.appendChild(lockSlot);
     }
+
+    const statusEl = document.createElement('small');
+    statusEl.className = 'pack-card-status';
+    statusEl.textContent = unlocked
+      ? t('unlockedLabel')
+      : tf('collectToUnlock', { score: reqScore });
+    card.appendChild(statusEl);
+
     card.addEventListener('click', () => {
-      if (!unlocked) { showToast(`🔒 Collect ${reqScore} pts to unlock Pack ${p}!`); return; }
+      if (!unlocked) {
+        showToast(tf('unlockPackToast', { score: reqScore, pack: p }));
+        return;
+      }
       renderPackGames(p);
       navigateTo('screen-pack-games');
     });
@@ -596,7 +729,7 @@ function renderLevelPacks() {
 function renderPackGames(packNum) {
   const heading = document.getElementById('pack-games-heading');
   const grid = document.getElementById('pack-games-grid');
-  if (heading) heading.textContent = `LEVEL PACK ${packNum}`;
+  if (heading) heading.textContent = `${t('packLabel').toUpperCase()} ${packNum}`;
   if (!grid) return;
   const rawList = Array.isArray(LevelPackGamesDB)
     ? LevelPackGamesDB.filter(g => Number(g['Level Pack'] ?? g.levelPack ?? g.pack) === Number(packNum))
@@ -611,9 +744,9 @@ function renderPackGames(packNum) {
     card.type = 'button';
     card.className = 'pack-game-card';
     card.innerHTML = `
-      <img src="${image}" alt="${title}" />
+      <img class="pack-game-thumb" src="${image}" alt="${title}" />
       <div class="pack-game-meta">
-        <span class="pack-game-cat">${category}</span>
+        <span class="pack-game-category">${category}</span>
         <strong>${title}</strong>
       </div>
     `;
@@ -910,7 +1043,10 @@ function addSingleScore(pts) {
   currentScore += pts; AppState.score += pts;
   highScore = Math.max(highScore, currentScore); AppState.bestScore = Math.max(AppState.bestScore, AppState.score, currentScore);
   const unlock = Math.min(MAX_ADVENTURE_LEVELS, Math.floor(AppState.score / 1000) + 1);
-  if (unlock > AppState.maxLevel) { AppState.maxLevel = unlock; showToast(`💎 Level Pack ${unlock} Unlocked!`); }
+  if (unlock > AppState.maxLevel) {
+    AppState.maxLevel = unlock;
+    showToast(tf('packUnlockedToast', { level: unlock }));
+  }
   const sEl = document.getElementById('current-score'), bEl = document.getElementById('high-score');
   if (sEl) sEl.innerText = currentScore.toLocaleString();
   if (bEl && currentMode !== 'adventure') bEl.innerText = AppState.bestScore.toLocaleString();
@@ -948,7 +1084,14 @@ function startGame(mode = 'classic', advLevel = 1) {
   } else timerUi?.classList.add('hidden');
 }
 
-function startAdventureLevel(lvl) { AppState.level = Math.min(MAX_ADVENTURE_LEVELS, Math.max(1, lvl)); saveShellState(); startGame('adventure', AppState.level); }
+function startAdventureLevel(lvl) {
+  const clamped = Math.min(MAX_ADVENTURE_LEVELS, Math.max(1, lvl));
+  AppState.level = clamped;
+  saveShellState();
+  const bonus = 150 * clamped;
+  showToast(tf('levelClearedBonus', { level: clamped, bonus, score: t('score') }));
+  startGame('adventure', clamped);
+}
 function startNextLevel() { startAdventureLevel(Math.min(MAX_ADVENTURE_LEVELS, currentAdventureLevel + 1)); }
 function retryCurrentMode() { isVsMode ? startVsMode(vsDifficulty) : currentMode === 'adventure' ? startAdventureLevel(currentAdventureLevel) : startGame(currentMode); }
 function returnToMenu() {
@@ -973,7 +1116,7 @@ function openLevelsMenu() {
 
     const iconImg = document.createElement('img');
     iconImg.className = 'level-node-icon';
-    iconImg.alt = `Level ${lvl} icon`;
+    iconImg.alt = `${t('level')} ${lvl}`;
     iconImg.loading = 'eager';
     iconImg.decoding = 'async';
     iconImg.dataset.extStage = 'png';
@@ -985,29 +1128,29 @@ function openLevelsMenu() {
         iconImg.dataset.extStage = 'webp';
         iconImg.src = getAdventureLevelIconUrl(lvl, 'webp');
       } else {
-        iconImg.replaceWith(createClosedLockSvg());
+        iconImg.replaceWith(createClosedLockSvg('compact'));
       }
     };
     iconImg.src = getAdventureLevelIconUrl(lvl, 'png');
 
     const labelSpan = document.createElement('span');
-    labelSpan.textContent = `Level ${lvl}`;
+    labelSpan.textContent = tf('levelProgress', { level: lvl, current: unlocked ? 1 : 0, total: 1 });
 
     leftWrap.appendChild(iconImg);
     if (!unlocked) {
       const lockWrap = document.createElement('span');
       lockWrap.className = 'level-node-lock';
-      lockWrap.appendChild(createClosedLockSvg());
+      lockWrap.appendChild(createClosedLockSvg('compact'));
       leftWrap.appendChild(lockWrap);
     }
     leftWrap.appendChild(labelSpan);
 
     const goalSpan = document.createElement('span');
-    goalSpan.textContent = `Goal: ${LEVEL_TARGETS[lvl - 1]}`;
+    goalSpan.textContent = `${t('score')}: ${LEVEL_TARGETS[lvl - 1]}`;
 
     btn.appendChild(leftWrap);
     btn.appendChild(goalSpan);
-    btn.onclick = () => (unlocked ? startAdventureLevel(lvl) : showToast(`🔒 Complete Level ${lvl - 1} first!`));
+    btn.onclick = () => (unlocked ? startAdventureLevel(lvl) : showToast(tf('completePrevLevelToast', { level: lvl - 1 })));
 
     const row = document.createElement('div');
     row.className = 'level-node-row';
@@ -1067,8 +1210,8 @@ function scheduleRobotTurn() {
 function endVsGame(title, score, color) {
   isGameEnded = true; clearTimeout(robotTurnTimeout);
   if (title === 'You Win!') addSingleScore(500);
-  const t = document.getElementById('game-over-title');
-  t.innerText = title; t.className = `bb-title ${color === 'green' ? 'text-emerald-400' : 'text-rose-500'}`;
+  const tEl = document.getElementById('game-over-title');
+  tEl.innerText = title; tEl.className = `bb-title ${color === 'green' ? 'text-emerald-400' : 'text-rose-500'}`;
   document.getElementById('final-score').innerText = score.toLocaleString();
   document.getElementById('game-over-screen')?.classList.remove('hidden-screen');
 }
@@ -1077,7 +1220,7 @@ function openRescueModal() { isRescueModalOpen = true; document.getElementById('
 function rescueWithFreeShuffle() { if (shufflesRemaining <= 0) return; shufflesRemaining--; document.getElementById('shuffle-badge').innerText = shufflesRemaining; isRescueModalOpen = false; document.getElementById('no-moves-modal')?.classList.add('hidden-screen'); dockPieces = [0,1,2].map(() => generateSmartPiece(boardMeta, true)); fillDock('slot', dockPieces, false); }
 function rescueWithVideoAd() { document.getElementById('rescue-actions')?.classList.add('hidden'); document.getElementById('ad-progress-box')?.classList.remove('hidden'); setTimeout(() => { isRescueModalOpen = false; document.getElementById('ad-progress-box')?.classList.add('hidden'); document.getElementById('rescue-actions')?.classList.remove('hidden'); document.getElementById('no-moves-modal')?.classList.add('hidden-screen'); dockPieces = [0,1,2].map(() => generateSmartPiece(boardMeta, true)); fillDock('slot', dockPieces, false); }, 1800); }
 function declineRescueAndEnd() { isRescueModalOpen = false; document.getElementById('no-moves-modal')?.classList.add('hidden-screen'); triggerSingleGameOver('No Space Left!'); }
-function useHeaderShuffle() { if (shufflesRemaining <= 0) return showToast('No free shuffles left'); shufflesRemaining--; document.getElementById('shuffle-badge').innerText = shufflesRemaining; dockPieces = [0,1,2].map(() => generateSmartPiece(boardMeta, true)); fillDock('slot', dockPieces, false); }
+function useHeaderShuffle() { if (shufflesRemaining <= 0) return showToast(t('noShufflesToast')); shufflesRemaining--; document.getElementById('shuffle-badge').innerText = shufflesRemaining; dockPieces = [0,1,2].map(() => generateSmartPiece(boardMeta, true)); fillDock('slot', dockPieces, false); }
 function triggerSingleGameOver(msg) { isGameEnded = true; clearInterval(timerInterval); document.getElementById('game-over-title').innerText = msg; document.getElementById('final-score').innerText = currentScore.toLocaleString(); document.getElementById('game-over-screen')?.classList.remove('hidden-screen'); }
 function openSettings() { syncAudioControlsUI(); document.getElementById('settings-screen')?.classList.remove('hidden-screen'); }
 function closeSettings() { document.getElementById('settings-screen')?.classList.add('hidden-screen'); }
@@ -1109,27 +1252,35 @@ window.addEventListener('DOMContentLoaded', async () => {
   window.addEventListener('pointermove', e => { if (dragState.active) updateDragPosition(e.clientX, e.clientY); });
   window.addEventListener('pointerup', () => { if (dragState.active) finishPieceDrag(); });
 
+  document.getElementById('notif-mute-btn')?.addEventListener('click', () => { AppState.notificationsMuted = !AppState.notificationsMuted; syncAudioControlsUI(); saveShellState(); });
   document.getElementById('sfx-mute-btn')?.addEventListener('click', () => { AppState.sfxMuted = !AppState.sfxMuted; syncAudioControlsUI(); saveShellState(); });
   document.getElementById('ambient-mute-btn')?.addEventListener('click', () => { AppState.ambientMuted = !AppState.ambientMuted; syncAudioControlsUI(); saveShellState(); });
   document.getElementById('sfx-volume-slider')?.addEventListener('input', e => { AppState.sfxVolume = e.target.value / 100; syncAudioControlsUI(); saveShellState(); });
   document.getElementById('ambient-volume-slider')?.addEventListener('input', e => { AppState.ambientVolume = e.target.value / 100; syncAudioControlsUI(); saveShellState(); });
 
   try {
-    const [cfg, s, m, lp, bg] = await Promise.all([
+    const [cfg, s, m, lp, bg, notif] = await Promise.all([
       fetchJsonWithFallback(['./jsons/app.json', './app.json'], DEFAULT_APP_CONFIG),
       fetchJsonWithFallback(['./jsons/strings.json', './strings.json'], {}),
       fetchJsonWithFallback(['./jsons/missions.json', './missions.json'], []),
       fetchJsonWithFallback(['./jsons/LevelPackGames.json', './LevelPackGames.json'], {}),
-      fetchJsonWithFallback(['./jsons/bonusGames.json', './bonusGames.json'], [])
+      fetchJsonWithFallback(['./jsons/bonusGames.json', './bonusGames.json'], []),
+      fetchJsonWithFallback(['./jsons/notifications.json', './notifications.json'], { notifications: [] })
     ]);
     AppConfigDB = normalizeAppConfig(cfg);
     StringsDB = s || {};
     MissionsDB = Array.isArray(m) ? m : (m?.missions || []);
     LevelPackGamesDB = lp || {};
     BonusGamesDB = Array.isArray(bg) ? bg : (bg?.games || []);
+    NotificationsDB = Array.isArray(notif) ? notif : (notif?.notifications || []);
   } catch (_) {
     AppConfigDB = cloneDefaultConfig();
   }
+
+  const cleanTitle = sanitizePlaceholderToken(AppConfigDB.appName, 'Magic Block Blitz 2026');
+  document.title = cleanTitle;
+  const homeTitle = document.getElementById('home-app-title');
+  if (homeTitle && !StringsDB?.[AppState.lang]?.appTitle) homeTitle.textContent = cleanTitle;
 
   initFlyingIcons();
   applyLanguage(AppState.lang);

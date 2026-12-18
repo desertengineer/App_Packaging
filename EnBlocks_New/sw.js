@@ -1,4 +1,4 @@
-const CACHE_NAME = 'enblocks-2026-v3';
+const CACHE_NAME = 'enblocks-2026-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const CORE_ASSETS = [
   './strings.json',
   './missions.json',
   './LevelPackGames.json',
+  './notifications.json',
   './manifest.json'
 ];
 
@@ -28,6 +29,22 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
+  const isJson = event.request.url.endsWith('.json');
+  if (isJson) {
+    event.respondWith(
+      fetch(event.request)
+        .then(res => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then(cached => {
       return (
@@ -42,6 +59,38 @@ self.addEventListener('fetch', event => {
           })
           .catch(() => caches.match('./index.html'))
       );
+    })
+  );
+});
+
+self.addEventListener('push', event => {
+  let payload = { title: 'ENBLOCKS 2026', body: 'New challenge available!', url: './' };
+  try {
+    if (event.data) {
+      const parsed = event.data.json();
+      payload = { ...payload, ...parsed };
+    }
+  } catch (_) {
+    if (event.data) payload.body = event.data.text();
+  }
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: './assets/icon.png',
+      data: { url: payload.url || './' }
+    })
+  );
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const targetUrl = event.notification?.data?.url || './';
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clientList => {
+      for (const client of clientList) {
+        if ('focus' in client) return client.focus();
+      }
+      if (clients.openWindow) return clients.openWindow(targetUrl);
     })
   );
 });
