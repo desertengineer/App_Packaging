@@ -1,0 +1,117 @@
+name: Generate App Target Folders
+
+on:
+    workflow_dispatch:
+        inputs:
+            app_name:
+                description: "Target app folder name (e.g., EnBlocks_New or MyNewGame)"
+                required: true
+                type: string
+            targets:
+                description: "Comma-separated targets (web-own-ads,portal-gd,portal-gm,portal-playgama,pwa-msix,android-play,android-amazon,ios-app-store)"
+                required: true
+                default: "web-own-ads,portal-gd,pwa-msix,android-play,ios-app-store"
+                type: string
+            scaffold_if_missing:
+                description: "Create starter base-html5/ if the app folder does not exist yet"
+                required: false
+                default: true
+                type: boolean
+
+permissions:
+    contents: write
+
+jobs:
+    generate-targets:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v5
+
+            - name: Scaffold app base structure if requested
+              shell: bash
+              env:
+                  APP_NAME: ${{ inputs.app_name }}
+                  SCAFFOLD: ${{ inputs.scaffold_if_missing }}
+              run: |
+                  set -Eeuo pipefail
+                  mkdir -p "$APP_NAME/base-html5" "$APP_NAME/assets" "$APP_NAME/profiles" "$APP_NAME/targets"
+
+                  if [[ "$SCAFFOLD" == "true" && ! -f "$APP_NAME/base-html5/index.html" ]]; then
+                    cat > "$APP_NAME/base-html5/index.html" <<'HTML'
+                    <!DOCTYPE html>
+                    <html lang="en">
+                    <head>
+                    <meta charset="UTF-8" />
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+                    <title>App</title>
+                    </head>
+                    <body>
+                    <script src="index.js"></script>
+                    </body>
+                    </html>
+                    HTML
+                    echo 'console.log("Base HTML5 initialized");' > "$APP_NAME/base-html5/index.js"
+                  fi
+
+            - name: Generate target-aligned copies from base-html5
+              shell: python3
+              env:
+                  APP_NAME: ${{ inputs.app_name }}
+                  TARGETS: ${{ inputs.targets }}
+              run: |
+                  import os, shutil
+                  from pathlib import Path
+
+                  app_root = Path(os.environ["APP_NAME"])
+                  base_dir = app_root / "base-html5"
+                  if not base_dir.exists():
+                      raise SystemExit(f"Missing {base_dir}")
+
+                  target_map = {
+                      "web-own-ads":     ("targets/web/own-ads",            "overlays/web-own-ads",     "sdk-templates/web/adsense"),
+                      "portal-gd":       ("targets/web/gamedistribution",   "overlays/web-portal",      "sdk-templates/web/gamedistribution"),
+                      "portal-gm":       ("targets/web/gamemonetize",       "overlays/web-portal",      "sdk-templates/web/gamemonetize"),
+                      "portal-playgama": ("targets/web/playgama",           "overlays/web-portal",      "sdk-templates/web/playgama"),
+                      "pwa-msix":        ("targets/pwa/msix",               "overlays/pwa-msix",        "sdk-templates/pwa"),
+                      "android-play":    ("targets/android/google-play",    "overlays/android-google-play","sdk-templates/mobile"),
+                      "android-amazon":  ("targets/android/amazon",         "overlays/android-amazon",  "sdk-templates/mobile"),
+                      "ios-app-store":   ("targets/ios/app-store",          "overlays/ios-app-store",   "sdk-templates/mobile"),
+                  }
+
+                  selected = [t.strip() for t in os.environ["TARGETS"].split(",") if t.strip()]
+                  for key in selected:
+                      if key not in target_map:
+                          raise SystemExit(f"Unknown target: {key}")
+                      out_rel, overlay_rel, sdk_rel = target_map[key]
+                      out_dir = app_root / out_rel
+                      if out_dir.exists():
+                          shutil.rmtree(out_dir)
+                      shutil.copytree(base_dir, out_dir)
+
+                      for src_rel in (overlay_rel, sdk_rel):
+                          src = Path(src_rel)
+                          if src.exists():
+                              for item in src.rglob("*"):
+                                  if item.is_file() and item.name != ".gitkeep":
+                                      dest = out_dir / item.relative_to(src)
+                                      dest.parent.mkdir(parents=True, exist_ok=True)
+                                      shutil.copy2(item, dest)
+
+                      (app_root / "profiles" / f"{key}.json").write_text(
+                          f'{{"target":"{key}","source":"base-html5","output":"{out_rel}"}}\n'
+                      )
+
+            - name: Commit generated app target folders
+              shell: bash
+              run: |
+                  set -Eeuo pipefail
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git add "${{ inputs.app_name }}"
+                  if git diff --cached --quiet; then
+                    echo "No changes to commit."
+                  else
+                    git commit -m "chore(${{ inputs.app_name }}): generate target folders (${{ inputs.targets }})"
+                    git push
+                  fi
