@@ -1,9 +1,11 @@
-const CACHE_NAME = 'enblocks-2026-v2';
+const CACHE_NAME = 'enblocks-2026-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
   './index.css',
   './index.js',
+  './assets/icon.png',
+  './assets/app-icon.png',
   './strings.json',
   './missions.json',
   './LevelPackGames.json',

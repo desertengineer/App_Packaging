@@ -53,6 +53,7 @@
     "audio": "Commons/Audio",
     "backgrounds": "Commons/Backgrounds",
     "langFlags": "Commons/LangFlags",
+    "adventureLevelIcons": "Commons/LevelIcons",
     "levelPacksIcons": "Commons/LevelPacksIcons",
     "bonusGamesIcons": "Commons/BonusGamesIcons",
     "missionsIcons": "Commons/MissionsIcons"

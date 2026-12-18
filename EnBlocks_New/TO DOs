@@ -1,4 +1,10 @@
 # Home page navigation bar issues 
 Why there is no titles in and the hamburger menu, Language Selection Menu, and the notification menu 
-# Level packs screen issues 
-The levels grid should has its icons according to the app configuration 
+
+# Main gameplay screen issues 
+The adventure levels screen should has icons from "Commons/LevelIcons" directory according to configuration in the app.json 
+The scoring is repeated 
+
+#3 Level packs screen issues 
+The Unlocked levels grid should has its icons according to the app configuration. The locked levels should have a golden lock icon 
+The home button at the top left corner should be replaced with back button to return the user to the gameplay from where he come not to the home 
