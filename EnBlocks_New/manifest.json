@@ -1,0 +1,22 @@
+{
+  "name": "ENBLOCKS 2026 - Magic Block Blitz",
+  "short_name": "ENBLOCKS",
+  "description": "Vibrant Royal Jewel 9x9 block puzzle adventure and arcade blitz.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1026",
+  "theme_color": "#1a1147",
+  "icons": [
+    {
+      "src": "./assets/app-icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
