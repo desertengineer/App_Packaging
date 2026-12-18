@@ -39,7 +39,7 @@ public class WortiseCustomEvent: NSObject, MediationAdapter {
         completionHandler: @escaping GADMediationAdapterSetUpCompletionBlock
     ) {
         let appId = (Bundle.main.object(forInfoDictionaryKey: "WortiseAppID") as? String) ?? defaultAppID
-        WortiseAds.shared.initialize(appKey: appId) {
+        WortiseAds.shared.initialize(assetKey: appId) {
             completionHandler(nil)
         }
     }
@@ -90,9 +90,9 @@ private class WortiseBannerLoader: NSObject, MediationBannerAd, WABannerDelegate
     private let unitId: String
     private let completionHandler: GADMediationBannerLoadCompletionHandler
     private var delegate: MediationBannerAdEventDelegate?
-    private var bannerView: WABannerView?
+    private var bannerAd: WABannerAd?
 
-    var view: UIView { bannerView ?? UIView() }
+    var view: UIView { bannerAd ?? UIView() }
 
     init(unitId: String, completionHandler: @escaping GADMediationBannerLoadCompletionHandler) {
         self.unitId = unitId
@@ -101,29 +101,30 @@ private class WortiseBannerLoader: NSObject, MediationBannerAd, WABannerDelegate
 
     func load(rootViewController: UIViewController?) {
         DispatchQueue.main.async {
-            let banner = WABannerView()
+            let banner = WABannerAd()
             banner.adUnitId = self.unitId
+            banner.adSize = WAAdSize.height50
             banner.rootViewController = rootViewController
             banner.delegate = self
             banner.loadAd()
-            self.bannerView = banner
+            self.bannerAd = banner
         }
     }
 
-    func didLoad(bannerView: WABannerView) {
+    func didLoad(bannerAd: WABannerAd) {
         delegate = completionHandler(self, nil)
     }
 
-    func didFailToLoad(bannerView: WABannerView, error: WAAdError) {
-        let err = NSError(domain: "WortiseCustomEvent", code: 1, userInfo: [NSLocalizedDescriptionKey: error.description])
+    func didFailToLoad(bannerAd: WABannerAd, error: WAAdError) {
+        let err = NSError(domain: "WortiseCustomEvent", code: 1, userInfo: [NSLocalizedDescriptionKey: String(describing: error)])
         _ = completionHandler(nil, err)
     }
 
-    func didClick(bannerView: WABannerView) {
+    func didClick(bannerAd: WABannerAd) {
         delegate?.reportClick()
     }
 
-    func didImpress(bannerView: WABannerView) {
+    func didImpress(bannerAd: WABannerAd) {
         delegate?.reportImpression()
     }
 }
@@ -161,7 +162,7 @@ private class WortiseInterstitialLoader: NSObject, MediationInterstitialAd, WAIn
     }
 
     func didFailToLoad(interstitialAd: WAInterstitialAd, error: WAAdError) {
-        let err = NSError(domain: "WortiseCustomEvent", code: 2, userInfo: [NSLocalizedDescriptionKey: error.description])
+        let err = NSError(domain: "WortiseCustomEvent", code: 2, userInfo: [NSLocalizedDescriptionKey: String(describing: error)])
         _ = completionHandler(nil, err)
     }
 
@@ -212,7 +213,7 @@ private class WortiseRewardedLoader: NSObject, MediationRewardedAd, WARewardedDe
     }
 
     func didFailToLoad(rewardedAd: WARewardedAd, error: WAAdError) {
-        let err = NSError(domain: "WortiseCustomEvent", code: 3, userInfo: [NSLocalizedDescriptionKey: error.description])
+        let err = NSError(domain: "WortiseCustomEvent", code: 3, userInfo: [NSLocalizedDescriptionKey: String(describing: error)])
         _ = completionHandler(nil, err)
     }
 
@@ -260,22 +261,24 @@ private class WortiseAppOpenLoader: NSObject, MediationAppOpenAd, WAAppOpenDeleg
             let err = NSError(domain: "WortiseCustomEvent", code: 4, userInfo: [NSLocalizedDescriptionKey: "Wortise app open not ready"])
             delegate?.didFailToPresentWithError(err)
         }
-}
-func didLoad(appOpenAd: WAAppOpenAd) {
-delegate = completionHandler(self, nil)
-}
-func didFailToLoad(appOpenAd: WAAppOpenAd, error: WAAdError) {
-let err = NSError(domain: "WortiseCustomEvent", code: 4, userInfo: [NSLocalizedDescriptionKey: error.description])
-_ = completionHandler(nil, err)
-}
-func didShow(appOpenAd: WAAppOpenAd) {
-delegate?.willPresentFullScreenView()
-delegate?.reportImpression()
-}
-func didClick(appOpenAd: WAAppOpenAd) {
-delegate?.reportClick()
-}
-func didDismiss(appOpenAd: WAAppOpenAd) {
-delegate?.didDismissFullScreenView()
-}
+    }
+
+    func didLoad(appOpenAd: WAAppOpenAd) {
+        delegate = completionHandler(self, nil)
+    }
+
+    func didFailToLoad(appOpenAd: WAAppOpenAd, error: WAAdError) {
+        let err = NSError(domain: "WortiseCustomEvent", code: 4, userInfo: [NSLocalizedDescriptionKey: String(describing: error)])
+        _ = completionHandler(nil, err)
+    }
+    func didShow(appOpenAd: WAAppOpenAd) {
+        delegate?.willPresentFullScreenView()
+        delegate?.reportImpression()
+    }
+    func didClick(appOpenAd: WAAppOpenAd) {
+        delegate?.reportClick()
+    }
+    func didDismiss(appOpenAd: WAAppOpenAd) {
+        delegate?.didDismissFullScreenView()
+    }
 }
