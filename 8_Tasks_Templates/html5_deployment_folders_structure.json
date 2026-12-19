@@ -1,0 +1,18 @@
+{
+  "template_name": "Standard Multi-Platform HTML5 App Deployment",
+  "description": "Default folder hierarchy for HTML5, PWA, Android, and iOS packaging targets",
+  "add_gitkeep": true,
+  "directories": [
+    "base-html5",
+    "assets",
+    "profiles",
+    "targets/web/own-ads",
+    "targets/web/gamedistribution",
+    "targets/web/gamemonetize",
+    "targets/web/playgama",
+    "targets/pwa/msix",
+    "targets/android/google-play",
+    "targets/android/amazon",
+    "targets/ios/app-store"
+  ]
+}
