@@ -155,14 +155,16 @@ jobs:
               echo "$lock_path already exists; skipping."
             fi
           fi
-
+          
       - name: Generate target-aligned copies and .gitkeep placeholders
-        shell: python3
+        shell: bash
         env:
           APP_NAME: ${{ inputs.app_name }}
           APP_VERSION: ${{ inputs.app_version }}
           TARGETS: ${{ inputs.targets }}
-        run: |
+        run: |-
+          set -Eeuo pipefail
+          python3 - <<'PY'
           import json
           import os
           import shutil
@@ -175,14 +177,14 @@ jobs:
               raise SystemExit(f"Missing {base_dir}")
 
           target_map = {
-              "web-own-ads":     ("targets/web/own-ads",          "overlays/web-own-ads",        "sdk-templates/web/adsense"),
-              "portal-gd":       ("targets/web/gamedistribution", "overlays/web-portal",         "sdk-templates/web/gamedistribution"),
-              "portal-gm":       ("targets/web/gamemonetize",     "overlays/web-portal",         "sdk-templates/web/gamemonetize"),
-              "portal-playgama": ("targets/web/playgama",         "overlays/web-portal",         "sdk-templates/web/playgama"),
-              "pwa-msix":        ("targets/pwa/msix",             "overlays/pwa-msix",           "sdk-templates/pwa"),
+              "web-own-ads":     ("targets/web/own-ads",          "overlays/web-own-ads",         "sdk-templates/web/adsense"),
+              "portal-gd":       ("targets/web/gamedistribution", "overlays/web-portal",          "sdk-templates/web/gamedistribution"),
+              "portal-gm":       ("targets/web/gamemonetize",     "overlays/web-portal",          "sdk-templates/web/gamemonetize"),
+              "portal-playgama": ("targets/web/playgama",         "overlays/web-portal",          "sdk-templates/web/playgama"),
+              "pwa-msix":        ("targets/pwa/msix",             "overlays/pwa-msix",            "sdk-templates/pwa"),
               "android-play":    ("targets/android/google-play",  "overlays/android-google-play", "sdk-templates/mobile"),
-              "android-amazon":  ("targets/android/amazon",       "overlays/android-amazon",     "sdk-templates/mobile"),
-              "ios-app-store":   ("targets/ios/app-store",        "overlays/ios-app-store",      "sdk-templates/mobile"),
+              "android-amazon":  ("targets/android/amazon",       "overlays/android-amazon",      "sdk-templates/mobile"),
+              "ios-app-store":   ("targets/ios/app-store",        "overlays/ios-app-store",       "sdk-templates/mobile"),
           }
 
           selected = [t.strip() for t in os.environ["TARGETS"].split(",") if t.strip()]
@@ -225,6 +227,7 @@ jobs:
               root_path = Path(root)
               if not any(root_path.iterdir()):
                   (root_path / ".gitkeep").touch()
+          PY
 
       - name: Commit generated files
         shell: bash
