@@ -1,0 +1,6 @@
+{
+  "target": "portal-gd",
+  "version": "2.0.0",
+  "source": "base-html5",
+  "output": "targets/web/gamedistribution"
+}

@@ -1,0 +1,143 @@
+{
+"version": "2026.2.0",
+"missions": [
+{
+"id": "m1",
+"type": "score",
+"target": 500,
+"reward": "+100 pts",
+"targetScreen": "screen-play",
+"title": {
+"en": "First Sparkle",
+"ar": "اللمعان الأول",
+"es": "Primer Destello",
+"fr": "Premier Éclat",
+"de": "Erster Glanz",
+"pt": "Primeiro Brilho"
+},
+"description": {
+"en": "Score 500 total points in Block Blitz.",
+"ar": "اجمع 500 نقطة إجمالية في اللعبة.",
+"es": "Consigue 500 puntos totales.",
+"fr": "Atteignez 500 points au total.",
+"de": "Erziele insgesamt 500 Punkte.",
+"pt": "Faça 500 pontos no total."
+}
+},
+{
+"id": "m2",
+"type": "lines",
+"target": 5,
+"reward": "+150 pts",
+"targetScreen": "screen-play",
+"title": {
+"en": "Line Sweeper",
+"ar": "ماسح الصفوف",
+"es": "Limpiador de Líneas",
+"fr": "Effaceur de Lignes",
+"de": "Reihenräumer",
+"pt": "Limpador de Linhas"
+},
+"description": {
+"en": "Clear 5 full rows or columns.",
+"ar": "امسح 5 صفوف أو أعمدة كاملة.",
+"es": "Limpia 5 filas o columnas completas.",
+"fr": "Effacez 5 lignes ou colonnes complètes.",
+"de": "Lösche 5 volle Reihen oder Spalten.",
+"pt": "Limpe 5 linhas ou colunas completas."
+}
+},
+{
+"id": "m3",
+"type": "level",
+"target": 2,
+"reward": "Pack 2",
+"targetScreen": "screen-level-packs",
+"title": {
+"en": "Jewel Apprentice",
+"ar": "متدرب الجواهر",
+"es": "Aprendiz de Joyas",
+"fr": "Apprenti Joyaux",
+"de": "Juwelen-Lehrling",
+"pt": "Aprendiz de Joias"
+},
+"description": {
+"en": "Reach Adventure Level 2.",
+"ar": "صل إلى المستوى 2 في المغامرة.",
+"es": "Alcanza el nivel 2 de aventura.",
+"fr": "Atteignez le niveau 2 en aventure.",
+"de": "Erreiche Abenteuer-Level 2.",
+"pt": "Alcance o nível 2 de aventura."
+}
+},
+{
+"id": "m4",
+"type": "lines",
+"target": 25,
+"reward": "+350 pts",
+"targetScreen": "screen-play",
+"title": {
+"en": "Blitz Architect",
+"ar": "مهندس البليتز",
+"es": "Arquitecto Blitz",
+"fr": "Architecte Blitz",
+"de": "Blitz-Architekt",
+"pt": "Arquiteto Blitz"
+},
+"description": {
+"en": "Clear 25 full rows or columns.",
+"ar": "امسح 25 صفاً أو عموداً كاملاً.",
+"es": "Limpia 25 filas o columnas.",
+"fr": "Effacez 25 lignes ou colonnes.",
+"de": "Lösche 25 Reihen oder Spalten.",
+"pt": "Limpe 25 linhas ou colunas."
+}
+},
+{
+"id": "m5",
+"type": "score",
+"target": 5000,
+"reward": "Pack 5",
+"targetScreen": "screen-level-packs",
+"title": {
+"en": "Royal Scorer",
+"ar": "الهداف الملكي",
+"es": "Puntuación Real",
+"fr": "Score Royal",
+"de": "Königlicher Punktesammler",
+"pt": "Pontuação Real"
+},
+"description": {
+"en": "Reach 5,000 cumulative points.",
+"ar": "اجمع 5,000 نقطة تراكمية.",
+"es": "Alcanza 5,000 puntos acumulados.",
+"fr": "Atteignez 5 000 points cumulés.",
+"de": "Erreiche 5.000 Gesamtpunkte.",
+"pt": "Alcance 5.000 pontos acumulados."
+}
+},
+{
+"id": "m6",
+"type": "level",
+"target": 10,
+"reward": "Crown",
+"targetScreen": "screen-leaderboard",
+"title": {
+"en": "Crown Master",
+"ar": "سيد التاج",
+"es": "Maestro de la Corona",
+"fr": "Maître de la Couronne",
+"de": "Kronenmeister",
+"pt": "Mestre da Coroa"
+},
+"description": {
+"en": "Unlock Adventure Level 10.",
+"ar": "افتح المستوى 10 في المغامرة.",
+"es": "Desbloquea el nivel 10.",
+"fr": "Débloquez le niveau 10.",
+"de": "Schalte Level 10 frei.",
+"pt": "Desbloqueie o nível 10."
+}
+}
+]
+}

@@ -1,0 +1,6 @@
+{
+  "target": "ios-app-store",
+  "version": "2.0.0",
+  "source": "base-html5",
+  "output": "targets/ios/app-store"
+}
