@@ -15,7 +15,7 @@ on:
       app_version:
         description: "App/marketing version name (e.g., 1.0.0, 1.1.3)"
         required: true
-        default: "1.0.0"
+        default: "2.0.0"
         type: string
       capacitor_major:
         description: "Capacitor major line for auto-generated configs (6 matches EnBlocks/AdMob history; 7 for new)"
