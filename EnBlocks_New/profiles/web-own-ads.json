@@ -1,0 +1,6 @@
+{
+  "target": "web-own-ads",
+  "version": "2.0.0",
+  "source": "base-html5",
+  "output": "targets/web/own-ads"
+}
