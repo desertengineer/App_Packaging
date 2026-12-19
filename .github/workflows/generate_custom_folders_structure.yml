@@ -1,0 +1,73 @@
+name: Create Folder Hierarchy from Template
+
+on:
+  workflow_dispatch:
+    inputs:
+      template_file:
+        description: 'Select template from 8_Tasks_Templates/'
+        required: true
+        type: choice
+        default: 'html5_deployment_folders_structure.json'
+        options:
+          - html5_deployment_folders_structure.json
+          # Add new template filenames here as you create them
+      target_parent_dir:
+        description: 'Target parent directory (e.g., MyNewApp or Apps/MyNewApp)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  generate-folders:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate directories from JSON template
+        env:
+          TEMPLATE_PATH: "8_Tasks_Templates/${{ github.event.inputs.template_file }}"
+          TARGET_DIR: "${{ github.event.inputs.target_parent_dir }}"
+        run: |
+          if [ ! -f "$TEMPLATE_PATH" ]; then
+            echo "❌ Error: Template '$TEMPLATE_PATH' not found."
+            exit 1
+          fi
+
+          # Clean leading/trailing slashes from target path
+          CLEAN_TARGET=$(echo "$TARGET_DIR" | sed 's:^/*::; s:/*$::')
+          
+          # Read add_gitkeep boolean (defaults to true)
+          ADD_GITKEEP=$(jq -r 'if has("add_gitkeep") then .add_gitkeep else true end' "$TEMPLATE_PATH")
+
+          echo "📂 Creating hierarchy inside: $CLEAN_TARGET"
+
+          # Loop through each directory path in the JSON array
+          jq -r '.directories[]' "$TEMPLATE_PATH" | while IFS= read -r rel_dir; do
+            FULL_PATH="$CLEAN_TARGET/$rel_dir"
+            mkdir -p "$FULL_PATH"
+            echo "  ✅ Created: $FULL_PATH"
+
+            if [ "$ADD_GITKEEP" = "true" ]; then
+              touch "$FULL_PATH/.gitkeep"
+            fi
+          done
+
+      - name: Commit and push new folders
+        env:
+          TARGET_DIR: "${{ github.event.inputs.target_parent_dir }}"
+          TEMPLATE_NAME: "${{ github.event.inputs.template_file }}"
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+
+          git add .
+          if git diff --staged --quiet; then
+            echo "ℹ️ No new folders or .gitkeep files to commit."
+          else
+            git commit -m "chore: scaffold folders in '$TARGET_DIR' using $TEMPLATE_NAME"
+            git push
+          fi
