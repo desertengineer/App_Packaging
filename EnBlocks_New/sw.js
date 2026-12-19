@@ -1,16 +1,18 @@
-const CACHE_NAME = 'enblocks-2026-v4';
+const CACHE_NAME = 'enblocks-2026-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
   './index.css',
   './index.js',
+  './manifest.json',
   './assets/icon.png',
-  './assets/app-icon.png',
-  './strings.json',
-  './missions.json',
-  './LevelPackGames.json',
-  './notifications.json',
-  './manifest.json'
+  './assets/icon-192.png',
+  './assets/icon-512.png',
+  './jsons/app.json',
+  './jsons/strings.json',
+  './jsons/missions.json',
+  './jsons/LevelPackGames.json',
+  './jsons/bonusGames.json'
 ];
 
 self.addEventListener('install', event => {

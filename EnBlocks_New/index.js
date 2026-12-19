@@ -55,7 +55,7 @@ function sanitizePlaceholderToken(val, fallback = '') {
 
 const DEFAULT_APP_CONFIG = {
   appId: 'ENBLOCKS',
-  storageKey: 'ENBLOCKS_2026_STATE_V2',
+  storageKey: 'ENBLOCKS_2026_STATE_V1',
   appName: 'Magic Block Blitz 2026',
   version: '2026.2.0',
   defaultLanguage: 'en',
