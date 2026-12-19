@@ -12,6 +12,11 @@ on:
           - EnBlocks
           - EnBlocks_New
           - EnTiles2048
+      app_version:
+        description: "App/marketing version name (e.g., 1.0.0, 1.1.3)"
+        required: true
+        default: "1.0.0"
+        type: string
       capacitor_major:
         description: "Capacitor major line for auto-generated configs (6 matches EnBlocks/AdMob history; 7 for new)"
         required: true
@@ -35,6 +40,11 @@ on:
         required: false
         default: true
         type: boolean
+      sync_existing_version:
+        description: "Update version in an existing package.json to match app_version"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -53,77 +63,94 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
 
       - name: Ensure app container and auto-generate missing configs
         shell: bash
         env:
           APP_NAME: ${{ inputs.app_name }}
+          APP_VERSION: ${{ inputs.app_version }}
           CAP_MAJOR: ${{ inputs.capacitor_major }}
           IOS_WEB_DIR: ${{ inputs.ios_web_dir }}
           GEN_MISSING: ${{ inputs.generate_missing_configs }}
+          SYNC_VERSION: ${{ inputs.sync_existing_version }}
         run: |
           set -Eeuo pipefail
           mkdir -p "$APP_NAME/base-html5" "$APP_NAME/assets" "$APP_NAME/profiles" "$APP_NAME/targets"
 
           if [[ "$GEN_MISSING" == "true" ]]; then
-            SLUG=$(echo "$APP_NAME" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9-' '-')
-            BUNDLE_SLUG=$(echo "$SLUG" | tr -d '-')
+            python3 - <<'PY'
+            import json
+            import os
+            import re
+            from pathlib import Path
 
-            if [[ "$CAP_MAJOR" == "6" ]]; then
-              CAP_VER="6.2.1"
-              CAP_ASSETS_VER="3.0.5"
-              ADMOB_VER="6.1.0"
-            else
-              CAP_VER="7.0.0"
-              CAP_ASSETS_VER="3.0.5"
-              ADMOB_VER="7.0.0"
-            fi
+            app_name = os.environ["APP_NAME"]
+            app_version = os.environ["APP_VERSION"].strip()
+            cap_major = os.environ["CAP_MAJOR"].strip()
+            ios_web_dir = os.environ["IOS_WEB_DIR"].strip()
+            sync_version = os.environ["SYNC_VERSION"].lower() == "true"
 
-            if [[ ! -f "$APP_NAME/package.json" ]]; then
-              echo "Creating missing $APP_NAME/package.json (Capacitor $CAP_VER)"
-              cat > "$APP_NAME/package.json" <<JSON
-            {
-            "name": "${SLUG}",
-            "version": "1.0.0",
-            "description": "HTML5 app packaged with Capacitor",
-            "main": "index.js",
-            "scripts": {
-                "build": "echo 'No build step required'"
-            },
-            "dependencies": {
-                "@capacitor/core": "${CAP_VER}",
-                "@capacitor/ios": "${CAP_VER}",
-                "@capacitor-community/admob": "${ADMOB_VER}"
-            },
-            "devDependencies": {
-                "@capacitor/cli": "${CAP_VER}",
-                "@capacitor/assets": "${CAP_ASSETS_VER}"
-            }
-            }
-            JSON
-            else
-              echo "$APP_NAME/package.json already exists; skipping."
-            fi
+            app_root = Path(app_name)
+            slug = re.sub(r"[^a-z0-9-]+", "-", app_name.lower()).strip("-")
+            bundle_slug = slug.replace("-", "")
 
-            if [[ ! -f "$APP_NAME/capacitor.config.json" ]]; then
-              echo "Creating missing $APP_NAME/capacitor.config.json (webDir=$IOS_WEB_DIR)"
-              cat > "$APP_NAME/capacitor.config.json" <<JSON
-            {
-            "appId": "com.bekeiratapps.${BUNDLE_SLUG}",
-            "appName": "${APP_NAME}",
-            "webDir": "${IOS_WEB_DIR}"
-            }
-            JSON
-            else
-              echo "$APP_NAME/capacitor.config.json already exists; skipping."
-            fi
+            if cap_major == "6":
+                cap_ver = "6.2.1"
+                cap_assets_ver = "3.0.5"
+                admob_ver = "6.1.0"
+            else:
+                cap_ver = "7.0.0"
+                cap_assets_ver = "3.0.5"
+                admob_ver = "7.0.0"
 
-            if [[ ! -f "$APP_NAME/package-lock.json" ]]; then
-              echo "Generating missing $APP_NAME/package-lock.json via npm"
+            pkg_path = app_root / "package.json"
+            if not pkg_path.exists():
+                pkg = {
+                    "name": slug,
+                    "version": app_version,
+                    "description": "HTML5 app packaged with Capacitor",
+                    "main": "index.js",
+                    "scripts": {"build": "echo 'No build step required'"},
+                    "dependencies": {
+                        "@capacitor/core": cap_ver,
+                        "@capacitor/ios": cap_ver,
+                        "@capacitor-community/admob": admob_ver,
+                    },
+                    "devDependencies": {
+                        "@capacitor/cli": cap_ver,
+                        "@capacitor/assets": cap_assets_ver,
+                    },
+                }
+                pkg_path.write_text(json.dumps(pkg, indent=2) + "\n", encoding="utf-8")
+                print(f"Created {pkg_path} (version={app_version}, capacitor={cap_ver})")
+            elif sync_version:
+                pkg = json.loads(pkg_path.read_text(encoding="utf-8"))
+                pkg["version"] = app_version
+                pkg_path.write_text(json.dumps(pkg, indent=2) + "\n", encoding="utf-8")
+                print(f"Updated {pkg_path} version to {app_version}")
+            else:
+                print(f"{pkg_path} already exists; skipping.")
+
+            cap_path = app_root / "capacitor.config.json"
+            if not cap_path.exists():
+                cap = {
+                    "appId": f"com.bekeiratapps.{bundle_slug}",
+                    "appName": app_name,
+                    "webDir": ios_web_dir,
+                }
+                cap_path.write_text(json.dumps(cap, indent=2) + "\n", encoding="utf-8")
+                print(f"Created {cap_path} (webDir={ios_web_dir})")
+            else:
+                print(f"{cap_path} already exists; skipping.")
+            PY
+
+            lock_path = "$APP_NAME/package-lock.json"
+            if [[ ! -f "$lock_path" ]]; then
+              echo "Generating missing $lock_path via npm"
               npm --prefix "$APP_NAME" install --package-lock-only --no-audit --no-fund
             else
-              echo "$APP_NAME/package-lock.json already exists; skipping."
+              echo "$lock_path already exists; skipping."
             fi
           fi
 
@@ -131,6 +158,7 @@ jobs:
         shell: python3
         env:
           APP_NAME: ${{ inputs.app_name }}
+          APP_VERSION: ${{ inputs.app_version }}
           TARGETS: ${{ inputs.targets }}
         run: |
           import json
@@ -139,19 +167,20 @@ jobs:
           from pathlib import Path
 
           app_root = Path(os.environ["APP_NAME"])
+          app_version = os.environ["APP_VERSION"].strip()
           base_dir = app_root / "base-html5"
           if not base_dir.exists():
               raise SystemExit(f"Missing {base_dir}")
 
           target_map = {
-              "web-own-ads":     ("targets/web/own-ads",          "overlays/web-own-ads",       "sdk-templates/web/adsense"),
-              "portal-gd":       ("targets/web/gamedistribution", "overlays/web-portal",        "sdk-templates/web/gamedistribution"),
-              "portal-gm":       ("targets/web/gamemonetize",     "overlays/web-portal",        "sdk-templates/web/gamemonetize"),
-              "portal-playgama": ("targets/web/playgama",         "overlays/web-portal",        "sdk-templates/web/playgama"),
-              "pwa-msix":        ("targets/pwa/msix",             "overlays/pwa-msix",          "sdk-templates/pwa"),
+              "web-own-ads":     ("targets/web/own-ads",          "overlays/web-own-ads",        "sdk-templates/web/adsense"),
+              "portal-gd":       ("targets/web/gamedistribution", "overlays/web-portal",         "sdk-templates/web/gamedistribution"),
+              "portal-gm":       ("targets/web/gamemonetize",     "overlays/web-portal",         "sdk-templates/web/gamemonetize"),
+              "portal-playgama": ("targets/web/playgama",         "overlays/web-portal",         "sdk-templates/web/playgama"),
+              "pwa-msix":        ("targets/pwa/msix",             "overlays/pwa-msix",           "sdk-templates/pwa"),
               "android-play":    ("targets/android/google-play",  "overlays/android-google-play", "sdk-templates/mobile"),
-              "android-amazon":  ("targets/android/amazon",       "overlays/android-amazon",    "sdk-templates/mobile"),
-              "ios-app-store":   ("targets/ios/app-store",        "overlays/ios-app-store",     "sdk-templates/mobile"),
+              "android-amazon":  ("targets/android/amazon",       "overlays/android-amazon",     "sdk-templates/mobile"),
+              "ios-app-store":   ("targets/ios/app-store",        "overlays/ios-app-store",      "sdk-templates/mobile"),
           }
 
           selected = [t.strip() for t in os.environ["TARGETS"].split(",") if t.strip()]
@@ -174,7 +203,16 @@ jobs:
                               shutil.copy2(item, dest)
 
               (app_root / "profiles" / f"{key}.json").write_text(
-                  json.dumps({"target": key, "source": "base-html5", "output": out_rel}, indent=2) + "\n",
+                  json.dumps(
+                      {
+                          "target": key,
+                          "version": app_version,
+                          "source": "base-html5",
+                          "output": out_rel,
+                      },
+                      indent=2,
+                  )
+                  + "\n",
                   encoding="utf-8",
               )
 
@@ -190,6 +228,7 @@ jobs:
         shell: bash
         env:
           APP_NAME: ${{ inputs.app_name }}
+          APP_VERSION: ${{ inputs.app_version }}
         run: |
           set -Eeuo pipefail
           git config user.name "github-actions[bot]"
@@ -198,6 +237,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "chore(${APP_NAME}): generate target folders and missing configs"
+            git commit -m "chore(${APP_NAME}): generate targets v${APP_VERSION}"
             git push
           fi
