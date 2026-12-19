@@ -1,164 +1,203 @@
 name: Generate App Target Folders
 
 on:
-    workflow_dispatch:
-        inputs:
-            app_name:
-                description: "Select target app"
-                required: true
-                type: choice
-                default: "EnBlocks_New"
-                options:
-                    - EnBlocks
-                    - EnBlocks_New
-                    - EnTiles2048
-            targets:
-                description: "Comma-separated targets (web-own-ads,portal-gd,portal-gm,portal-playgama,pwa-msix,android-play,android-amazon,ios-app-store)"
-                required: true
-                default: "web-own-ads,portal-gd,pwa-msix,android-play,ios-app-store"
-                type: string
-            generate_node_configs:
-                description: "Generate package.json, capacitor.config.json, and package-lock.json if missing"
-                required: false
-                default: true
-                type: boolean
+  workflow_dispatch:
+    inputs:
+      app_name:
+        description: "Select target app"
+        required: true
+        type: choice
+        default: "EnBlocks_New"
+        options:
+          - EnBlocks
+          - EnBlocks_New
+          - EnTiles2048
+      capacitor_major:
+        description: "Capacitor major line for auto-generated configs (6 matches EnBlocks/AdMob history; 7 for new)"
+        required: true
+        type: choice
+        default: "6"
+        options:
+          - "6"
+          - "7"
+      ios_web_dir:
+        description: "capacitor.config.json webDir (e.g., targets/ios/app-store or base-html5)"
+        required: true
+        default: "targets/ios/app-store"
+        type: string
+      targets:
+        description: "Comma-separated targets (web-own-ads,portal-gd,portal-gm,portal-playgama,pwa-msix,android-play,android-amazon,ios-app-store)"
+        required: true
+        default: "web-own-ads,portal-gd,pwa-msix,android-play,ios-app-store"
+        type: string
+      generate_missing_configs:
+        description: "Auto-create package.json, capacitor.config.json, and package-lock.json if missing"
+        required: false
+        default: true
+        type: boolean
 
 permissions:
-    contents: write
+  contents: write
 
 concurrency:
-    group: generate-app-targets-${{ inputs.app_name }}
-    cancel-in-progress: false
+  group: generate-app-targets-${{ inputs.app_name }}
+  cancel-in-progress: false
 
 jobs:
-    generate-targets:
-        runs-on: ubuntu-latest
-        steps:
-            - name: Checkout repository
-              uses: actions/checkout@v5
+  generate-targets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
 
-            - name: Setup Node.js
-              uses: actions/setup-node@v4
-              with:
-                  node-version: "22"
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
 
-            - name: Ensure app container & starter Capacitor files
-              shell: bash
-              env:
-                  APP_NAME: ${{ inputs.app_name }}
-                  GEN_NODE: ${{ inputs.generate_node_configs }}
-              run: |
-                  set -Eeuo pipefail
-                  mkdir -p "$APP_NAME/base-html5" "$APP_NAME/assets" "$APP_NAME/profiles" "$APP_NAME/targets"
+      - name: Ensure app container and auto-generate missing configs
+        shell: bash
+        env:
+          APP_NAME: ${{ inputs.app_name }}
+          CAP_MAJOR: ${{ inputs.capacitor_major }}
+          IOS_WEB_DIR: ${{ inputs.ios_web_dir }}
+          GEN_MISSING: ${{ inputs.generate_missing_configs }}
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$APP_NAME/base-html5" "$APP_NAME/assets" "$APP_NAME/profiles" "$APP_NAME/targets"
 
-                  if [[ "$GEN_NODE" == "true" ]]; then
-                    SLUG=$(echo "$APP_NAME" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9-' '-')
-                    if [[ ! -f "$APP_NAME/package.json" ]]; then
-                      cat > "$APP_NAME/package.json" <<JSON
-                    {
-                    "name": "${SLUG}",
-                    "version": "1.0.0",
-                    "private": true,
-                    "scripts": {
-                        "build": "echo 'Static HTML5 app'"
-                    },
-                    "dependencies": {
-                        "@capacitor/core": "7.0.0",
-                        "@capacitor/ios": "7.0.0"
-                    },
-                    "devDependencies": {
-                        "@capacitor/cli": "7.0.0",
-                        "@capacitor/assets": "3.0.5"
-                    }
-                    }
-                    JSON
-                    fi
+          if [[ "$GEN_MISSING" == "true" ]]; then
+            SLUG=$(echo "$APP_NAME" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9-' '-')
+            BUNDLE_SLUG=$(echo "$SLUG" | tr -d '-')
 
-                    if [[ ! -f "$APP_NAME/capacitor.config.json" ]]; then
-                      cat > "$APP_NAME/capacitor.config.json" <<JSON
-                    {
-                    "appId": "com.bekeiratapps.${SLUG//-/}",
-                    "appName": "${APP_NAME}",
-                    "webDir": "targets/ios/app-store"
-                    }
-                    JSON
-                    fi
+            if [[ "$CAP_MAJOR" == "6" ]]; then
+              CAP_VER="6.2.1"
+              CAP_ASSETS_VER="3.0.5"
+              ADMOB_VER="6.1.0"
+            else
+              CAP_VER="7.0.0"
+              CAP_ASSETS_VER="3.0.5"
+              ADMOB_VER="7.0.0"
+            fi
 
-                    if [[ ! -f "$APP_NAME/package-lock.json" ]]; then
-                      npm --prefix "$APP_NAME" install --package-lock-only --no-audit --no-fund
-                    fi
-                  fi
+            if [[ ! -f "$APP_NAME/package.json" ]]; then
+              echo "Creating missing $APP_NAME/package.json (Capacitor $CAP_VER)"
+              cat > "$APP_NAME/package.json" <<JSON
+            {
+            "name": "${SLUG}",
+            "version": "1.0.0",
+            "description": "HTML5 app packaged with Capacitor",
+            "main": "index.js",
+            "scripts": {
+                "build": "echo 'No build step required'"
+            },
+            "dependencies": {
+                "@capacitor/core": "${CAP_VER}",
+                "@capacitor/ios": "${CAP_VER}",
+                "@capacitor-community/admob": "${ADMOB_VER}"
+            },
+            "devDependencies": {
+                "@capacitor/cli": "${CAP_VER}",
+                "@capacitor/assets": "${CAP_ASSETS_VER}"
+            }
+            }
+            JSON
+            else
+              echo "$APP_NAME/package.json already exists; skipping."
+            fi
 
-            - name: Generate target-aligned copies & .gitkeep placeholders
-              shell: python3
-              env:
-                  APP_NAME: ${{ inputs.app_name }}
-                  TARGETS: ${{ inputs.targets }}
-              run: |
-                  import json, os, shutil
-                  from pathlib import Path
+            if [[ ! -f "$APP_NAME/capacitor.config.json" ]]; then
+              echo "Creating missing $APP_NAME/capacitor.config.json (webDir=$IOS_WEB_DIR)"
+              cat > "$APP_NAME/capacitor.config.json" <<JSON
+            {
+            "appId": "com.bekeiratapps.${BUNDLE_SLUG}",
+            "appName": "${APP_NAME}",
+            "webDir": "${IOS_WEB_DIR}"
+            }
+            JSON
+            else
+              echo "$APP_NAME/capacitor.config.json already exists; skipping."
+            fi
 
-                  app_root = Path(os.environ["APP_NAME"])
-                  base_dir = app_root / "base-html5"
-                  if not base_dir.exists():
-                      raise SystemExit(f"Missing {base_dir}")
+            if [[ ! -f "$APP_NAME/package-lock.json" ]]; then
+              echo "Generating missing $APP_NAME/package-lock.json via npm"
+              npm --prefix "$APP_NAME" install --package-lock-only --no-audit --no-fund
+            else
+              echo "$APP_NAME/package-lock.json already exists; skipping."
+            fi
+          fi
 
-                  target_map = {
-                      "web-own-ads":     ("targets/web/own-ads",          "overlays/web-own-ads",      "sdk-templates/web/adsense"),
-                      "portal-gd":       ("targets/web/gamedistribution", "overlays/web-portal",       "sdk-templates/web/gamedistribution"),
-                      "portal-gm":       ("targets/web/gamemonetize",     "overlays/web-portal",       "sdk-templates/web/gamemonetize"),
-                      "portal-playgama": ("targets/web/playgama",         "overlays/web-portal",       "sdk-templates/web/playgama"),
-                      "pwa-msix":        ("targets/pwa/msix",             "overlays/pwa-msix",         "sdk-templates/pwa"),
-                      "android-play":    ("targets/android/google-play",  "overlays/android-google-play","sdk-templates/mobile"),
-                      "android-amazon":  ("targets/android/amazon",       "overlays/android-amazon",   "sdk-templates/mobile"),
-                      "ios-app-store":   ("targets/ios/app-store",        "overlays/ios-app-store",    "sdk-templates/mobile"),
-                  }
+      - name: Generate target-aligned copies and .gitkeep placeholders
+        shell: python3
+        env:
+          APP_NAME: ${{ inputs.app_name }}
+          TARGETS: ${{ inputs.targets }}
+        run: |
+          import json
+          import os
+          import shutil
+          from pathlib import Path
 
-                  selected = [t.strip() for t in os.environ["TARGETS"].split(",") if t.strip()]
-                  for key in selected:
-                      if key not in target_map:
-                          raise SystemExit(f"Unknown target: {key}")
-                      out_rel, overlay_rel, sdk_rel = target_map[key]
-                      out_dir = app_root / out_rel
-                      if out_dir.exists():
-                          shutil.rmtree(out_dir)
-                      shutil.copytree(base_dir, out_dir)
+          app_root = Path(os.environ["APP_NAME"])
+          base_dir = app_root / "base-html5"
+          if not base_dir.exists():
+              raise SystemExit(f"Missing {base_dir}")
 
-                      for src_rel in (overlay_rel, sdk_rel):
-                          src = Path(src_rel)
-                          if src.exists():
-                              for item in src.rglob("*"):
-                                  if item.is_file() and item.name != ".gitkeep":
-                                      dest = out_dir / item.relative_to(src)
-                                      dest.parent.mkdir(parents=True, exist_ok=True)
-                                      shutil.copy2(item, dest)
+          target_map = {
+              "web-own-ads":     ("targets/web/own-ads",          "overlays/web-own-ads",       "sdk-templates/web/adsense"),
+              "portal-gd":       ("targets/web/gamedistribution", "overlays/web-portal",        "sdk-templates/web/gamedistribution"),
+              "portal-gm":       ("targets/web/gamemonetize",     "overlays/web-portal",        "sdk-templates/web/gamemonetize"),
+              "portal-playgama": ("targets/web/playgama",         "overlays/web-portal",        "sdk-templates/web/playgama"),
+              "pwa-msix":        ("targets/pwa/msix",             "overlays/pwa-msix",          "sdk-templates/pwa"),
+              "android-play":    ("targets/android/google-play",  "overlays/android-google-play", "sdk-templates/mobile"),
+              "android-amazon":  ("targets/android/amazon",       "overlays/android-amazon",    "sdk-templates/mobile"),
+              "ios-app-store":   ("targets/ios/app-store",        "overlays/ios-app-store",     "sdk-templates/mobile"),
+          }
 
-                      (app_root / "profiles" / f"{key}.json").write_text(
-                          json.dumps({"target": key, "source": "base-html5", "output": out_rel}, indent=2) + "\n",
-                          encoding="utf-8",
-                      )
+          selected = [t.strip() for t in os.environ["TARGETS"].split(",") if t.strip()]
+          for key in selected:
+              if key not in target_map:
+                  raise SystemExit(f"Unknown target: {key}")
+              out_rel, overlay_rel, sdk_rel = target_map[key]
+              out_dir = app_root / out_rel
+              if out_dir.exists():
+                  shutil.rmtree(out_dir)
+              shutil.copytree(base_dir, out_dir)
 
-                  # Ensure all planned target trees exist even if not selected, then .gitkeep only empty dirs
-                  for out_rel, _, _ in target_map.values():
-                      (app_root / out_rel).mkdir(parents=True, exist_ok=True)
+              for src_rel in (overlay_rel, sdk_rel):
+                  src = Path(src_rel)
+                  if src.exists():
+                      for item in src.rglob("*"):
+                          if item.is_file() and item.name != ".gitkeep":
+                              dest = out_dir / item.relative_to(src)
+                              dest.parent.mkdir(parents=True, exist_ok=True)
+                              shutil.copy2(item, dest)
 
-                  for root, dirs, files in os.walk(app_root, topdown=False):
-                      root_path = Path(root)
-                      if not any(root_path.iterdir()):
-                          (root_path / ".gitkeep").touch()
+              (app_root / "profiles" / f"{key}.json").write_text(
+                  json.dumps({"target": key, "source": "base-html5", "output": out_rel}, indent=2) + "\n",
+                  encoding="utf-8",
+              )
 
-            - name: Commit generated files
-              shell: bash
-              env:
-                  APP_NAME: ${{ inputs.app_name }}
-              run: |
-                  set -Eeuo pipefail
-                  git config user.name "github-actions[bot]"
-                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-                  git add "$APP_NAME"
-                  if git diff --cached --quiet; then
-                    echo "No changes to commit."
-                  else
-                    git commit -m "chore(${APP_NAME}): generate target folders and configs"
-                    git push
-                  fi
+          for out_rel, _, _ in target_map.values():
+              (app_root / out_rel).mkdir(parents=True, exist_ok=True)
+
+          for root, dirs, files in os.walk(app_root, topdown=False):
+              root_path = Path(root)
+              if not any(root_path.iterdir()):
+                  (root_path / ".gitkeep").touch()
+
+      - name: Commit generated files
+        shell: bash
+        env:
+          APP_NAME: ${{ inputs.app_name }}
+        run: |
+          set -Eeuo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$APP_NAME"
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore(${APP_NAME}): generate target folders and missing configs"
+            git push
+          fi
