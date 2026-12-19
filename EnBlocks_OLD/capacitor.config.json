@@ -1,0 +1,9 @@
+{
+  "appId": "com.bekeiratapps.magicblockblitz2026",
+  "appName": "Magic Block Blitz 2026",
+  "webDir": "www",
+  "packageClassList": [
+    "AdMobBridge",
+    "AppTrackingTransparencyPlugin"
+  ]
+}

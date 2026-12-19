@@ -1,0 +1,20 @@
+{
+  "name": "Magic Block Blitz 2026",
+  "version": "1.1.2",
+  "description": "Challenge your brain in Magic Block Blitz 2026! Master colorful grid puzzles, clear combo lines, and conquer daily challenges. Play free offline today!",
+  "main": "index.js",
+  "scripts": {
+    "build": "echo 'No build step required'"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "3.0.5",
+    "@capacitor/cli": "6.2.1",
+    "ts-node": "10.9.2",
+    "typescript": "5.3.3"
+  },
+  "dependencies": {
+    "@capacitor/core": "6.2.1",
+    "@capacitor/ios": "6.2.1",
+    "capacitor-plugin-app-tracking-transparency": "^2.0.5"
+  }
+}
