@@ -79,73 +79,75 @@ jobs:
           mkdir -p "$APP_NAME/base-html5" "$APP_NAME/assets" "$APP_NAME/profiles" "$APP_NAME/targets"
 
           if [[ "$GEN_MISSING" == "true" ]]; then
-            python3 - <<'PY'
-            import json
-            import os
-            import re
-            from pathlib import Path
+            cat <<'SCRIPT' > /tmp/gen_configs.py
+          import json
+          import os
+          import re
+          from pathlib import Path
 
-            app_name = os.environ["APP_NAME"]
-            app_version = os.environ["APP_VERSION"].strip()
-            cap_major = os.environ["CAP_MAJOR"].strip()
-            ios_web_dir = os.environ["IOS_WEB_DIR"].strip()
-            sync_version = os.environ["SYNC_VERSION"].lower() == "true"
+          app_name = os.environ["APP_NAME"]
+          app_version = os.environ["APP_VERSION"].strip()
+          cap_major = os.environ["CAP_MAJOR"].strip()
+          ios_web_dir = os.environ["IOS_WEB_DIR"].strip()
+          sync_version = os.environ["SYNC_VERSION"].lower() == "true"
 
-            app_root = Path(app_name)
-            slug = re.sub(r"[^a-z0-9-]+", "-", app_name.lower()).strip("-")
-            bundle_slug = slug.replace("-", "")
+          app_root = Path(app_name)
+          slug = re.sub(r"[^a-z0-9-]+", "-", app_name.lower()).strip("-")
+          bundle_slug = slug.replace("-", "")
 
-            if cap_major == "6":
-                cap_ver = "6.2.1"
-                cap_assets_ver = "3.0.5"
-                admob_ver = "6.1.0"
-            else:
-                cap_ver = "7.0.0"
-                cap_assets_ver = "3.0.5"
-                admob_ver = "7.0.0"
+          if cap_major == "6":
+              cap_ver = "6.2.1"
+              cap_assets_ver = "3.0.5"
+              admob_ver = "6.1.0"
+          else:
+              cap_ver = "7.0.0"
+              cap_assets_ver = "3.0.5"
+              admob_ver = "7.0.0"
 
-            pkg_path = app_root / "package.json"
-            if not pkg_path.exists():
-                pkg = {
-                    "name": slug,
-                    "version": app_version,
-                    "description": "HTML5 app packaged with Capacitor",
-                    "main": "index.js",
-                    "scripts": {"build": "echo 'No build step required'"},
-                    "dependencies": {
-                        "@capacitor/core": cap_ver,
-                        "@capacitor/ios": cap_ver,
-                        "@capacitor-community/admob": admob_ver,
-                    },
-                    "devDependencies": {
-                        "@capacitor/cli": cap_ver,
-                        "@capacitor/assets": cap_assets_ver,
-                    },
-                }
-                pkg_path.write_text(json.dumps(pkg, indent=2) + "\n", encoding="utf-8")
-                print(f"Created {pkg_path} (version={app_version}, capacitor={cap_ver})")
-            elif sync_version:
-                pkg = json.loads(pkg_path.read_text(encoding="utf-8"))
-                pkg["version"] = app_version
-                pkg_path.write_text(json.dumps(pkg, indent=2) + "\n", encoding="utf-8")
-                print(f"Updated {pkg_path} version to {app_version}")
-            else:
-                print(f"{pkg_path} already exists; skipping.")
+          pkg_path = app_root / "package.json"
+          if not pkg_path.exists():
+              pkg = {
+                  "name": slug,
+                  "version": app_version,
+                  "description": "HTML5 app packaged with Capacitor",
+                  "main": "index.js",
+                  "scripts": {"build": "echo 'No build step required'"},
+                  "dependencies": {
+                      "@capacitor/core": cap_ver,
+                      "@capacitor/ios": cap_ver,
+                      "@capacitor-community/admob": admob_ver,
+                  },
+                  "devDependencies": {
+                      "@capacitor/cli": cap_ver,
+                      "@capacitor/assets": cap_assets_ver,
+                  },
+              }
+              pkg_path.write_text(json.dumps(pkg, indent=2) + "\n", encoding="utf-8")
+              print(f"Created {pkg_path} (version={app_version}, capacitor={cap_ver})")
+          elif sync_version:
+              pkg = json.loads(pkg_path.read_text(encoding="utf-8"))
+              pkg["version"] = app_version
+              pkg_path.write_text(json.dumps(pkg, indent=2) + "\n", encoding="utf-8")
+              print(f"Updated {pkg_path} version to {app_version}")
+          else:
+              print(f"{pkg_path} already exists; skipping.")
 
-            cap_path = app_root / "capacitor.config.json"
-            if not cap_path.exists():
-                cap = {
-                    "appId": f"com.bekeiratapps.{bundle_slug}",
-                    "appName": app_name,
-                    "webDir": ios_web_dir,
-                }
-                cap_path.write_text(json.dumps(cap, indent=2) + "\n", encoding="utf-8")
-                print(f"Created {cap_path} (webDir={ios_web_dir})")
-            else:
-                print(f"{cap_path} already exists; skipping.")
-            PY
+          cap_path = app_root / "capacitor.config.json"
+          if not cap_path.exists():
+              cap = {
+                  "appId": f"com.bekeiratapps.{bundle_slug}",
+                  "appName": app_name,
+                  "webDir": ios_web_dir,
+              }
+              cap_path.write_text(json.dumps(cap, indent=2) + "\n", encoding="utf-8")
+              print(f"Created {cap_path} (webDir={ios_web_dir})")
+          else:
+              print(f"{cap_path} already exists; skipping.")
+          SCRIPT
 
-            lock_path = "$APP_NAME/package-lock.json"
+            python3 /tmp/gen_configs.py
+
+            lock_path="$APP_NAME/package-lock.json"
             if [[ ! -f "$lock_path" ]]; then
               echo "Generating missing $lock_path via npm"
               npm --prefix "$APP_NAME" install --package-lock-only --no-audit --no-fund
