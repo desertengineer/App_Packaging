@@ -21,7 +21,7 @@ width: 100%;
 height: 100%;
 overflow: hidden;
 font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-background: var(--bg-dark);
+background: linear-gradient(160deg, #1e40af 0%, #2563eb 55%, #0284c7 100%);
 color: var(--text-light);
 }
 
@@ -146,6 +146,7 @@ box-shadow: 0 14px 32px rgba(2, 6, 23, 0.5);
 margin: 10px 0 0;
 font-size: clamp(1.8rem, 4vw, 2.8rem);
 font-weight: 900;
+text-shadow: -1px -1px 0 rgba(0, 0, 0, 0.45), 1px -1px 0 rgba(0, 0, 0, 0.45), -1px 1px 0 rgba(0, 0, 0, 0.45), 1px 1px 0 rgba(0, 0, 0, 0.45), 0 2px 5px rgba(0, 0, 0, 0.5);
 }
 
 .home-menu-buttons {
@@ -168,7 +169,8 @@ clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 32%, 100% 68%, calc(100% - 
 color: #fff;
 font-weight: 800;
 cursor: pointer;
-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+text-shadow: -1px -1px 0 rgba(0, 0, 0, 0.55), 1px -1px 0 rgba(0, 0, 0, 0.55), -1px 1px 0 rgba(0, 0, 0, 0.55), 1px 1px 0 rgba(0, 0, 0, 0.55), 0 2px 4px rgba(0, 0, 0, 0.6);
+-webkit-text-stroke: 0.4px rgba(0, 0, 0, 0.35);
 }
 
 .crystal-3d-btn::before {
@@ -191,15 +193,15 @@ pointer-events: none;
 .crystal-3d-btn > span { position: relative; z-index: 1; }
 
 /* The four consistent app colors */
-.btn-play { --crystal-main: var(--accent-blue); --crystal-light: #7dd3fc; --crystal-dark: #0284c7; }
-.btn-bonus { --crystal-main: var(--accent-yellow); --crystal-light: #fde047; --crystal-dark: #d97706; }
-.btn-missions { --crystal-main: var(--accent-purple); --crystal-light: #c4b5fd; --crystal-dark: #7c3aed; }
-.btn-leaderboard { --crystal-main: var(--accent-emerald); --crystal-light: #6ee7b7; --crystal-dark: #059669; }
+.btn-play { --crystal-main: #0284c7; --crystal-light: #38bdf8; --crystal-dark: #075985; }
+.btn-bonus { --crystal-main: #d97706; --crystal-light: #fbbf24; --crystal-dark: #92400e; }
+.btn-missions { --crystal-main: #7c3aed; --crystal-light: #a78bfa; --crystal-dark: #4c1d95; }
+.btn-leaderboard { --crystal-main: #059669; --crystal-light: #34d399; --crystal-dark: #065f46; }
 
 .app-footer {
 text-align: center;
 font-size: 0.85rem;
-opacity: 0.85;
+text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
 }
 
 .drawer-backdrop {
@@ -682,7 +684,7 @@ overflow: hidden;
 /* ===== Consistency fixes: styles referenced by HTML/JS but missing ===== */
 
 /* Sub-screen headings */
-.screen-heading { font-size: 1.15rem; font-weight: 800; margin: 0; }
+.screen-heading { font-size: 1.15rem; font-weight: 800; margin: 0; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
 .gold-text { color: var(--accent-yellow); }
 .cyber-text { color: var(--accent-blue); }
 
@@ -728,8 +730,8 @@ border: 1px solid rgba(253, 224, 71, 0.4);
 .start-hero-label { color: #fde047; font-weight: 700; font-size: 0.85rem; letter-spacing: 1px; }
 
 /* Home menu buttons */
-.btn-icon { display: inline-flex; align-items: center; justify-content: center; }
-.btn-icon svg { width: 22px; height: 22px; display: block; }
+.btn-icon { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.35); flex-shrink: 0; }
+.btn-icon svg { width: 24px; height: 24px; display: block; }
 .btn-label { font-weight: 800; }
 
 /* VS mode */
