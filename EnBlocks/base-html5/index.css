@@ -883,3 +883,13 @@ background: rgba(2, 6, 23, 0.25);
 .hud-svg-icon { width: 18px; height: 18px; flex-shrink: 0; }
 .mod-card-icon { display: inline-flex; }
 .mod-card-icon svg { width: 28px; height: 28px; color: #fcd34d; }
+
+/* ===== Bright theme: game menu overlay panel ===== */
+.bb-overlay {
+background: linear-gradient(160deg, rgba(30, 64, 175, 0.9), rgba(2, 132, 199, 0.9));
+}
+
+.bb-subtitle {
+color: #e0f2fe;
+text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
