@@ -55,7 +55,7 @@ function sanitizePlaceholderToken(val, fallback = '') {
 
 const DEFAULT_APP_CONFIG = {
   appId: 'ENBLOCKS',
-  storageKey: 'ENBLOCKS_2026_STATE_V2',
+  storageKey: 'ENBLOCKS_2026_STATE_V1',
   appName: 'Magic Block Blitz 2026',
   version: '2026.2.0',
   defaultLanguage: 'en',
@@ -66,9 +66,9 @@ const DEFAULT_APP_CONFIG = {
     audio: 'Commons/Audio',
     backgrounds: 'Commons/Backgrounds',
     langFlags: 'Commons/LangFlags',
-    levelIcons: 'Commons/LevelIcons',
-    adventureLevelIcons: 'Commons/LevelIcons',
-    levelPacksIcons: 'Commons/LevelPacksIcons',
+    levelIcons: 'assets/levels',
+    adventureLevelIcons: 'assets/levels',
+    levelPacksIcons: 'assets/packs',
     bonusGamesIcons: 'Commons/BonusGamesIcons',
     missionsIcons: 'Commons/MissionsIcons',
     rewards: 'Commons/Rewards',
@@ -98,7 +98,7 @@ function normalizeAppConfig(raw) {
   const resolvedLevelIcons =
     sanitizePlaceholderToken(dirs.levelIcons) ||
     sanitizePlaceholderToken(dirs.adventureLevelIcons) ||
-    'Commons/LevelIcons';
+    'assets/levels';
   dirs.levelIcons = resolvedLevelIcons;
   dirs.adventureLevelIcons = resolvedLevelIcons;
 
@@ -556,11 +556,11 @@ function resolveLocalizedValue(val, lang = AppState.lang, fallback = '') {
   return sanitizePlaceholderToken(String(raw || ''), fallback);
 }
 
-function getAdventureLevelIconUrl(levelNum, ext = 'png') {
+function getAdventureLevelIconUrl(levelNum, ext = 'svg') {
   const levelsDir =
     AppConfigDB.directories?.levelIcons ||
     AppConfigDB.directories?.adventureLevelIcons ||
-    'Commons/LevelIcons';
+    'assets/levels';
   const cleanDir = String(levelsDir).replace(/^\/+|\/+$/g, '');
   return `./${cleanDir}/level_${levelNum}.${ext}`;
 }
@@ -677,7 +677,7 @@ function renderLevelPacks() {
   const grid = document.getElementById('level-packs-grid');
   if (!grid) return;
   grid.innerHTML = '';
-  const packsDir = AppConfigDB.directories?.levelPacksIcons || 'Commons/LevelPacksIcons';
+  const packsDir = AppConfigDB.directories?.levelPacksIcons || 'assets/packs';
   for (let p = 1; p <= MAX_ADVENTURE_LEVELS; p++) {
     const reqScore = (p - 1) * 500;
     const unlocked = p === 1 || AppState.bestScore >= reqScore || p <= AppState.maxLevel;
@@ -690,13 +690,13 @@ function renderLevelPacks() {
     card.appendChild(titleEl);
 
     if (unlocked) {
-      const iconUrl = `./${packsDir.replace(/^\/+/, '')}/LevelPack_${p}.png`;
+      const iconUrl = `./${packsDir.replace(/^\/+/, '')}/LevelPack_${p}.svg`;
       const imgEl = document.createElement('img');
       imgEl.className = 'pack-icon-img';
       imgEl.src = iconUrl;
       imgEl.alt = `${t('packLabel')} ${p}`;
       imgEl.onerror = () => {
-        imgEl.src = `https://placehold.co/320x220/0f172a/38bdf8?text=Pack+${p}`;
+        imgEl.src = './assets/icon.png';
       };
       card.appendChild(imgEl);
     } else {
@@ -1147,22 +1147,13 @@ function openLevelsMenu() {
     iconImg.alt = `${t('level')} ${lvl}`;
     iconImg.loading = 'eager';
     iconImg.decoding = 'async';
-    iconImg.dataset.extStage = 'png';
     iconImg.onerror = () => {
-      if (iconImg.dataset.extStage === 'png') {
-        iconImg.dataset.extStage = 'jpg';
-        iconImg.src = getAdventureLevelIconUrl(lvl, 'jpg');
-      } else if (iconImg.dataset.extStage === 'jpg') {
-        iconImg.dataset.extStage = 'webp';
-        iconImg.src = getAdventureLevelIconUrl(lvl, 'webp');
-      } else {
-        const ph = document.createElement('span');
-        ph.className = 'level-node-icon level-icon-fallback';
-        ph.textContent = '💎';
-        iconImg.replaceWith(ph);
-      }
+      const ph = document.createElement('span');
+      ph.className = 'level-node-icon level-icon-fallback';
+      ph.textContent = '💎';
+      iconImg.replaceWith(ph);
     };
-    iconImg.src = getAdventureLevelIconUrl(lvl, 'png');
+    iconImg.src = getAdventureLevelIconUrl(lvl, 'svg');
 
     const labelSpan = document.createElement('span');
     labelSpan.textContent = tf('levelProgress', { level: lvl, current: unlocked ? 1 : 0, total: 1 });
