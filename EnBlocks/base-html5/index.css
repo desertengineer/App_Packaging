@@ -3,6 +3,8 @@
 --text-light: #f8fafc;
 --accent-blue: #38bdf8;
 --accent-yellow: #fde047;
+--accent-purple: #a78bfa;
+--accent-emerald: #34d399;
 }
 
 *,
@@ -83,11 +85,11 @@ cursor: pointer;
 }
 
 .accent-blue {
-border-color: rgba(56, 189, 248, 0.8);
+border-color: var(--accent-blue);
 }
 
 .accent-yellow {
-border-color: rgba(253, 224, 71, 0.85);
+border-color: var(--accent-yellow);
 }
 
 .icon-btn {
@@ -147,25 +149,52 @@ font-weight: 900;
 }
 
 .home-menu-buttons {
-display: grid;
-grid-template-columns: repeat(2, minmax(160px, 1fr));
-gap: 12px;
-width: min(520px, 95vw);
+display: flex;
+flex-direction: column;
+gap: 14px;
+width: min(340px, 92vw);
 }
 
 .crystal-3d-btn {
+position: relative;
 display: flex;
 align-items: center;
 justify-content: center;
 gap: 10px;
-padding: 14px 18px;
-border-radius: 18px;
-border: 1.5px solid rgba(255, 255, 255, 0.35);
-background: linear-gradient(145deg, rgba(30, 58, 138, 0.9), rgba(15, 23, 42, 0.95));
+padding: 15px 30px;
+border: none;
+background: linear-gradient(160deg, #ffedb0 0%, #d4af37 45%, #8a6d1f 100%);
+clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 32%, 100% 68%, calc(100% - 18px) 100%, 18px 100%, 0 68%, 0 32%);
 color: #fff;
 font-weight: 800;
 cursor: pointer;
+text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
+
+.crystal-3d-btn::before {
+content: '';
+position: absolute;
+inset: 3px;
+clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 32%, 100% 68%, calc(100% - 16px) 100%, 16px 100%, 0 68%, 0 32%);
+background: linear-gradient(160deg, var(--crystal-light) 0%, var(--crystal-main) 55%, var(--crystal-dark) 100%);
+}
+
+.crystal-3d-btn::after {
+content: '';
+position: absolute;
+inset: 3px;
+clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 32%, 100% 68%, calc(100% - 16px) 100%, 16px 100%, 0 68%, 0 32%);
+background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.08) 45%, rgba(255, 255, 255, 0) 60%);
+pointer-events: none;
+}
+
+.crystal-3d-btn > span { position: relative; z-index: 1; }
+
+/* The four consistent app colors */
+.btn-play { --crystal-main: var(--accent-blue); --crystal-light: #7dd3fc; --crystal-dark: #0284c7; }
+.btn-bonus { --crystal-main: var(--accent-yellow); --crystal-light: #fde047; --crystal-dark: #d97706; }
+.btn-missions { --crystal-main: var(--accent-purple); --crystal-light: #c4b5fd; --crystal-dark: #7c3aed; }
+.btn-leaderboard { --crystal-main: var(--accent-emerald); --crystal-light: #6ee7b7; --crystal-dark: #059669; }
 
 .app-footer {
 text-align: center;
@@ -654,8 +683,8 @@ overflow: hidden;
 
 /* Sub-screen headings */
 .screen-heading { font-size: 1.15rem; font-weight: 800; margin: 0; }
-.gold-text { color: #fde047; }
-.cyber-text { color: #38bdf8; }
+.gold-text { color: var(--accent-yellow); }
+.cyber-text { color: var(--accent-blue); }
 
 /* Back buttons & header stats */
 .back-btn,
