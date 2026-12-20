@@ -818,3 +818,58 @@ font-weight: 800;
 .text-amber-300 { color: #fcd34d; }
 .text-emerald-400 { color: #34d399; }
 .text-rose-500 { color: #f43f5e; }
+
+/* ===== Landing page polish: depth, glow, hover and visibility ===== */
+
+/* Brighter background with a soft top light for depth */
+html,
+body {
+background: radial-gradient(circle at 50% -10%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 55%), linear-gradient(160deg, #1e40af 0%, #2563eb 55%, #0284c7 100%);
+}
+
+/* Crystal buttons: 3D drop shadow + hover lift + press feedback */
+.crystal-3d-btn {
+transition: transform 0.15s ease, filter 0.15s ease;
+filter: drop-shadow(0 5px 8px rgba(2, 6, 23, 0.35));
+}
+
+.crystal-3d-btn:hover {
+transform: translateY(-2px);
+filter: drop-shadow(0 8px 14px rgba(2, 6, 23, 0.45)) brightness(1.07);
+}
+
+.crystal-3d-btn:active { transform: translateY(1px); }
+
+.btn-label { letter-spacing: 0.5px; }
+
+/* Larger icon badges */
+.btn-icon { width: 38px; height: 38px; }
+.btn-icon svg { width: 26px; height: 26px; }
+
+/* Golden glow behind the app logo */
+.hero-icon-wrapper { position: relative; display: inline-block; }
+
+.hero-icon-wrapper::before {
+content: '';
+position: absolute;
+inset: -16px;
+border-radius: 40px;
+background: radial-gradient(circle, rgba(253, 224, 71, 0.4), rgba(253, 224, 71, 0) 70%);
+}
+
+.hero-icon-wrapper img { position: relative; }
+
+/* Top nav icon buttons: glass style so they are clearly visible */
+.icon-btn {
+background: rgba(255, 255, 255, 0.18);
+border: 1px solid rgba(255, 255, 255, 0.45);
+color: #fff;
+}
+
+/* Footer as a subtle pill */
+.app-footer {
+align-self: center;
+padding: 4px 14px;
+border-radius: 999px;
+background: rgba(2, 6, 23, 0.25);
+}
