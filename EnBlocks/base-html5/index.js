@@ -182,10 +182,8 @@ function tf(key, params = {}) {
 function saveShellState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(AppState)); } catch (_) {}
   const pl = document.getElementById('play-level');
-  const ps = document.getElementById('play-score');
   const pcs = document.getElementById('packs-current-score');
   if (pl) pl.innerText = AppState.level;
-  if (ps) ps.innerText = AppState.score.toLocaleString();
   if (pcs) pcs.innerText = AppState.score.toLocaleString();
 }
 
@@ -508,7 +506,8 @@ function bindDelegatedShellEvents() {
 
     if (event.target.closest('#reset-scores-btn')) {
       event.preventDefault();
-      confirmReset();
+      navigateTo('screen-play');
+      openSettings();
       return;
     }
 
@@ -755,7 +754,10 @@ function renderPackGames(packNum) {
     card.addEventListener('click', () => {
       if (url) { window.open(url, '_blank', 'noopener'); return; }
       navigateTo('screen-play');
-      startGame(st.mode || 'classic');
+      const mode = st.mode || 'classic';
+      if (mode === 'adventure') startAdventureLevel(st.level || 1);
+      else if (mode === 'vs') startVsMode(st.difficulty || 'easy');
+      else startGame(mode);
     });
     grid.appendChild(card);
   });
@@ -1034,6 +1036,7 @@ function finishPieceDrag() {
     renderBoard(document.getElementById('game-board'), boardMeta, boardCells);
     if (dockPieces.every(p => !p)) dockPieces = [0,1,2].map(() => generateSmartPiece(boardMeta, true));
     fillDock('slot', dockPieces, false);
+    if (currentMode === 'adventure' && checkAdventureProgress()) return;
     const rem = dockPieces.filter(Boolean);
     if (rem.length && !rem.some(p => canPieceFitAnywhere(boardMeta, p))) openRescueModal();
   }
@@ -1084,15 +1087,34 @@ function startGame(mode = 'classic', advLevel = 1) {
   } else timerUi?.classList.add('hidden');
 }
 
+function checkAdventureProgress() {
+  if (isGameEnded || currentMode !== 'adventure') return false;
+  const target = LEVEL_TARGETS[currentAdventureLevel - 1] || 1000;
+  if (currentScore < target) return false;
+  completeAdventureLevel();
+  return true;
+}
+function completeAdventureLevel() {
+  isGameEnded = true;
+  clearInterval(timerInterval);
+  const bonus = 150 * currentAdventureLevel;
+  AppState.score += bonus;
+  AppState.bestScore = Math.max(AppState.bestScore, AppState.score);
+  AppState.maxLevel = Math.max(AppState.maxLevel, Math.min(MAX_ADVENTURE_LEVELS, currentAdventureLevel + 1));
+  saveShellState();
+  showToast(tf('levelClearedBonus', { level: currentAdventureLevel, bonus, score: t('score') }));
+  document.getElementById('level-complete-screen')?.classList.remove('hidden-screen');
+}
 function startAdventureLevel(lvl) {
   const clamped = Math.min(MAX_ADVENTURE_LEVELS, Math.max(1, lvl));
   AppState.level = clamped;
   saveShellState();
-  const bonus = 150 * clamped;
-  showToast(tf('levelClearedBonus', { level: clamped, bonus, score: t('score') }));
   startGame('adventure', clamped);
 }
-function startNextLevel() { startAdventureLevel(Math.min(MAX_ADVENTURE_LEVELS, currentAdventureLevel + 1)); }
+function startNextLevel() {
+  if (currentAdventureLevel >= MAX_ADVENTURE_LEVELS) { returnToMenu(); return; }
+  startAdventureLevel(currentAdventureLevel + 1);
+}
 function retryCurrentMode() { isVsMode ? startVsMode(vsDifficulty) : currentMode === 'adventure' ? startAdventureLevel(currentAdventureLevel) : startGame(currentMode); }
 function returnToMenu() {
   isGameEnded = true; isVsMode = false; clearInterval(timerInterval); clearTimeout(robotTurnTimeout);
@@ -1128,7 +1150,10 @@ function openLevelsMenu() {
         iconImg.dataset.extStage = 'webp';
         iconImg.src = getAdventureLevelIconUrl(lvl, 'webp');
       } else {
-        iconImg.replaceWith(createClosedLockSvg('compact'));
+        const ph = document.createElement('span');
+        ph.className = 'level-node-icon level-icon-fallback';
+        ph.textContent = '💎';
+        iconImg.replaceWith(ph);
       }
     };
     iconImg.src = getAdventureLevelIconUrl(lvl, 'png');
