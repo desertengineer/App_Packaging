@@ -12,7 +12,6 @@
     <link rel="manifest" href="./manifest.json" />
     <title>Magic Block Blitz 2026</title>
     <link rel="stylesheet" href="index.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 </head>
 
 <body class="landing-light-mode">
@@ -197,7 +196,7 @@
                 <!-- Start / Mode Selector Overlay -->
                 <div id="start-screen" class="bb-overlay">
                     <div class="start-hero-badge">
-                        <i class="fa-solid fa-gem text-amber-300 text-2xl"></i>
+                        <svg class="badge-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L2 9l10 13L22 9L12 2zm0 3.2L18.4 9H5.6L12 5.2zM5.6 10.5L12 20.5l6.4-10H5.6z"/></svg>
                         <span class="start-hero-label">9×9 JEWEL PUZZLE</span>
                     </div>
                     <h2 class="bb-title">Magic Block Blitz 2026</h2>
@@ -205,19 +204,19 @@
 
                     <div class="menu-buttons-group">
                         <button onclick="startGame('classic')" class="btn-3d btn-green">
-                            <i class="fa-solid fa-play"></i> Classic Jewel Blitz
+                            <svg class="btn-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> Classic Jewel Blitz
                         </button>
                         <button onclick="openLevelsMenu()" class="btn-3d btn-amber">
-                            <i class="fa-solid fa-crown"></i> Adventure Levels (1–10)
+                            <svg class="btn-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6l5 4 4-6 4 6 5-4-2 10H5L3 6zm2 12h14v2H5v-2z"/></svg> Adventure Levels (1–10)
                         </button>
                         <button onclick="openModsMenu()" class="btn-3d btn-purple">
-                            <i class="fa-solid fa-bolt"></i> Special Modes
+                            <svg class="btn-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 21h-1l1-7H7.5c-.58 0-.57-.32-.38-.66.19-.34.05-.08.07-.12C8.48 10.94 10.42 7.54 13 3h1l-1 7h3.5c.49 0 .56.33.47.51l-.07.15C12.96 17.55 11 21 11 21z"/></svg> Special Modes
                         </button>
                         <button onclick="openRobotMenu()" class="btn-3d btn-blue">
-                            <i class="fa-solid fa-robot"></i> VS Robot Duel
+                            <svg class="btn-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.49 9c.69 0 1.25.56 1.25 1.25v3.5c0 .69-.56 1.25-1.25 1.25s-1.25-.56-1.25-1.25v-3.5c0-.69.56-1.25 1.25-1.25M8.51 14c-.69 0-1.25-.56-1.25-1.25v-3.5c0-.69.56-1.25 1.25-1.25s1.25.56 1.25 1.25v3.5c0 .69-.56 1.25-1.25 1.25M19 10.5h-1V8c0-3.31-2.69-6-6-6h-4C5.69 2 3 4.69 3 8v2.5H2C.9 11 0 11.9 0 13v3c0 1.1.9 2 2 2h1v3.5c0 .83.67 1.5 1.5 1.5S5 19.83 5 19V16h10v3c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V18h1c1.1 0 2-.9 2-2v-3c0-1.1-.9-2-2-2M8 8c0-2.21 1.79-4 4-4s4 1.79 4 4v2H8V8m10 7h-2v-2h2v2m-6 0h-2v-2h2v2"/></svg> VS Robot Duel
                         </button>
                         <button onclick="openSettings()" class="btn-3d btn-slate">
-                            <i class="fa-solid fa-sliders"></i> Engine Settings
+                            <svg class="btn-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg> Engine Settings
                         </button>
                     </div>
                 </div>
@@ -320,7 +319,7 @@
                             <strong id="time-left">⏱ 60s</strong>
                         </div>
                         <button onclick="useHeaderShuffle()" class="shuffle-btn">
-                            <i class="fa-solid fa-shuffle"></i>
+                            <svg class="hud-svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
                             <span id="shuffle-badge" class="shuffle-badge">1</span>
                         </button>
                         <button onclick="returnToMenu()" class="hud-close-btn" aria-label="Exit to Modes">✕</button>

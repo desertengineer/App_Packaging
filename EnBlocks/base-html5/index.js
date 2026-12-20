@@ -849,11 +849,17 @@ const PIECE_SHAPES = [
   [[1, 1, 1, 1]], [[1], [1], [1], [1]], [[1, 1, 1], [1, 1, 1], [1, 1, 1]]
 ];
 const LEVEL_TARGETS = [1000, 2000, 3200, 4500, 6000, 7500, 9200, 11000, 13000, 15000];
+const ICON_SVGS = {
+  infinity: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 12c-1.9 0-3.5-1.3-3.5-3s1.6-3 3.5-3c2.8 0 4.7 6 7.5 6 1.9 0 3.5-1.3 3.5-3s-1.6-3-3.5-3c-2.8 0-4.7 6-7.5 6z"/></svg>',
+  stopwatch: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/></svg>',
+  snowflake: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M4 6l16 12M20 6L4 18M12 5L9 2M12 5l3-3M12 19l-3 3M12 19l3 3"/></svg>',
+  bomb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="15" r="6"/><path d="M14 11l3-3M16 4v3M20 6h-3M19 2l-1.5 1.5"/></svg>'
+};
 const MOD_DEFINITIONS = [
-  { id: 'classic', name: 'Classic Zen', icon: 'fa-infinity', desc: 'Endless jewel puzzle' },
-  { id: 'blitz60', name: '60s Time Blitz', icon: 'fa-stopwatch', desc: 'Beat the 60s clock' },
-  { id: 'ice', name: 'Frost Breaker', icon: 'fa-snowflake', desc: 'Shatter frozen tiles' },
-  { id: 'bomb', name: 'Bomb Defusal', icon: 'fa-bomb', desc: 'Clear bombs before 0' }
+  { id: 'classic', name: 'Classic Zen', icon: 'infinity', desc: 'Endless jewel puzzle' },
+  { id: 'blitz60', name: '60s Time Blitz', icon: 'stopwatch', desc: 'Beat the 60s clock' },
+  { id: 'ice', name: 'Frost Breaker', icon: 'snowflake', desc: 'Shatter frozen tiles' },
+  { id: 'bomb', name: 'Bomb Defusal', icon: 'bomb', desc: 'Clear bombs before 0' }
 ];
 
 let currentMode = 'classic', currentAdventureLevel = 1, currentScore = 0, highScore = 0;
@@ -1269,7 +1275,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (modsGrid) {
     MOD_DEFINITIONS.forEach(m => {
       const b = document.createElement('button'); b.className = 'mod-card-btn';
-      b.innerHTML = `<i class="fa-solid ${m.icon} text-2xl text-amber-300"></i><strong>${m.name}</strong><small>${m.desc}</small>`;
+      b.innerHTML = `<span class="mod-card-icon">${ICON_SVGS[m.icon]}</span><strong>${m.name}</strong><small>${m.desc}</small>`;
       b.onclick = () => startGame(m.id); modsGrid.appendChild(b);
     });
   }

@@ -875,3 +875,11 @@ padding: 4px 14px;
 border-radius: 999px;
 background: rgba(2, 6, 23, 0.25);
 }
+
+/* ===== Inline SVG icons (Font Awesome CDN removed) ===== */
+.badge-icon { width: 26px; height: 26px; color: #fcd34d; }
+.btn-3d { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn-3d svg,
+.hud-svg-icon { width: 18px; height: 18px; flex-shrink: 0; }
+.mod-card-icon { display: inline-flex; }
+.mod-card-icon svg { width: 28px; height: 28px; color: #fcd34d; }
