@@ -1,0 +1,32 @@
+{
+  "notifications": [
+    {
+      "id": "notif-1",
+      "title": {
+        "en": "ENBLOCKS 2026"
+      },
+      "message": {
+        "en": "💎 Royal Jewel Progression (Levels 1–10) active!",
+        "ar": "💎 تقدم الجواهر الملكية (المستويات 1–10) نشط!",
+        "es": "💎 ¡Progresión Joya Real (Niveles 1–10) activa!",
+        "fr": "💎 Progression Joyau Royal (Niveaux 1–10) active !",
+        "de": "💎 Royal-Juwelen-Fortschritt (Level 1–10) aktiv!",
+        "pt": "💎 Progressão Joia Real (Níveis 1–10) ativa!"
+      }
+    },
+    {
+      "id": "notif-2",
+      "title": {
+        "en": "ENBLOCKS 2026"
+      },
+      "message": {
+        "en": "📦 Clear block lines and earn points to unlock all 10 Level Packs!",
+        "ar": "📦 امسح صفوف الكتل واكسب النقاط لفتح جميع حزم المستويات العشر!",
+        "es": "📦 ¡Completa líneas y gana puntos para desbloquear los 10 paquetes!",
+        "fr": "📦 Alignez les blocs et gagnez des points pour débloquer les 10 packs !",
+        "de": "📦 Räume Blockreihen ab, um alle 10 Level-Pakete freizuschalten!",
+        "pt": "📦 Limpe linhas de blocos para desbloquear todos os 10 pacotes!"
+      }
+    }
+  ]
+}
