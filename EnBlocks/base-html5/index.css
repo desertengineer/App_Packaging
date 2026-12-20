@@ -728,7 +728,8 @@ border: 1px solid rgba(253, 224, 71, 0.4);
 .start-hero-label { color: #fde047; font-weight: 700; font-size: 0.85rem; letter-spacing: 1px; }
 
 /* Home menu buttons */
-.btn-icon { font-size: 1.4rem; }
+.btn-icon { display: inline-flex; align-items: center; justify-content: center; }
+.btn-icon svg { width: 22px; height: 22px; display: block; }
 .btn-label { font-weight: 800; }
 
 /* VS mode */
