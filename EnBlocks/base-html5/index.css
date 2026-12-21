@@ -1045,3 +1045,7 @@ border-bottom-width: 2px;
 }
 
 .btn-3d svg { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4)); }
+
+/* ===== Mission icons from TriviaData ===== */
+.mission-icon { width: 40px; height: 40px; object-fit: contain; flex-shrink: 0; }
+.mission-strip > div { flex: 1; }
