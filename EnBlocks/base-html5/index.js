@@ -576,6 +576,8 @@ function renderMissions() {
     { id: 'm2', type: 'lines', target: 5, reward: '+150 pts', targetScreen: 'screen-play', title: 'Line Sweeper', description: 'Clear 5 full rows or columns.' }
   ];
   let doneCount = 0;
+  const missionsDir = AppConfigDB.directories?.missionsIcons || 'Commons/MissionsIcons';
+  const cleanMissionsDir = String(missionsDir).replace(/^\/+|\/+$/g, '');
   list.innerHTML = '';
   missions.forEach((m, idx) => {
     const id = m.id || `m-${idx + 1}`;
@@ -588,6 +590,12 @@ function renderMissions() {
     const row = document.createElement('div');
     row.className = 'mission-strip';
     row.innerHTML = `<div><strong>${title}</strong><div><small>${desc}</small></div><small>${Math.min(current, m.target || 1)} / ${m.target || 1} • ${m.reward || ''}</small></div>`;
+    const iconImg = document.createElement('img');
+    iconImg.className = 'mission-icon';
+    iconImg.src = `${TRIVIA_DATA_BASE}${cleanMissionsDir}/mission_${idx + 1}.png`;
+    iconImg.alt = '';
+    iconImg.onerror = () => { iconImg.style.display = 'none'; };
+    row.insertBefore(iconImg, row.firstChild);
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = `mission-action-btn ${isClaimed ? 'completed' : ''}`;
