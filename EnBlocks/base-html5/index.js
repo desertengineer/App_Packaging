@@ -4,6 +4,7 @@
 
 const STORAGE_KEY = 'ENBLOCKS_2026_STATE_V1';
 const BB_STORAGE_KEY = 'BLOCK_BLITZ_2026_V1';
+const TRIVIA_DATA_BASE = 'https://raw.githubusercontent.com/3worksmoulay-lab/TriviaData/main/';
 const MAX_ADVENTURE_LEVELS = 10;
 
 const SUPPORTED_LANGUAGES = [
@@ -55,9 +56,9 @@ function sanitizePlaceholderToken(val, fallback = '') {
 
 const DEFAULT_APP_CONFIG = {
   appId: 'ENBLOCKS',
-  storageKey: 'ENBLOCKS_2026_STATE_V1',
+  storageKey: 'ENBLOCKS_2026_STATE_V2',
   appName: 'Jewel Blocks Puzzle 2026',
-  version: '2026.2.0',
+  version: '2.0',
   defaultLanguage: 'en',
   maxAdventureLevels: MAX_ADVENTURE_LEVELS,
   boardSize: 9,
@@ -66,13 +67,13 @@ const DEFAULT_APP_CONFIG = {
     audio: 'Commons/Audio',
     backgrounds: 'Commons/Backgrounds',
     langFlags: 'Commons/LangFlags',
-    levelIcons: 'assets/levels',
-    adventureLevelIcons: 'assets/levels',
-    levelPacksIcons: 'assets/packs',
+    levelIcons: 'Commons/LevelIcons',
+    adventureLevelIcons: 'Commons/LevelIcons',
+    levelPacksIcons: 'Commons/LevelPacksIcons',
     bonusGamesIcons: 'Commons/BonusGamesIcons',
     missionsIcons: 'Commons/MissionsIcons',
-    rewards: 'Commons/Rewards',
-    rewardIcons: 'Commons/Rewards'
+    rewards: 'Commons/RewardIcons',
+    rewardIcons: 'Commons/RewardIcons'
   },
   assets: {
     appIcon: 'app-icon.png',
@@ -98,7 +99,7 @@ function normalizeAppConfig(raw) {
   const resolvedLevelIcons =
     sanitizePlaceholderToken(dirs.levelIcons) ||
     sanitizePlaceholderToken(dirs.adventureLevelIcons) ||
-    'assets/levels';
+    'Commons/LevelIcons';
   dirs.levelIcons = resolvedLevelIcons;
   dirs.adventureLevelIcons = resolvedLevelIcons;
 
@@ -208,7 +209,7 @@ function getCommonsAudioUrl(fileName = 'ambient1.mp3') {
   const audioDir = AppConfigDB.directories?.audio || 'Commons/Audio';
   const cleanDir = String(audioDir).replace(/^\/+|\/+$/g, '');
   const cleanFile = String(fileName || 'ambient1.mp3').replace(/^\/+/, '');
-  return `./${cleanDir}/${encodeURIComponent(cleanFile)}`;
+  return `${TRIVIA_DATA_BASE}${cleanDir}/${encodeURIComponent(cleanFile)}`;
 }
 
 function syncAmbientAudio() {
@@ -556,13 +557,13 @@ function resolveLocalizedValue(val, lang = AppState.lang, fallback = '') {
   return sanitizePlaceholderToken(String(raw || ''), fallback);
 }
 
-function getAdventureLevelIconUrl(levelNum, ext = 'svg') {
+function getAdventureLevelIconUrl(levelNum, ext = 'png') {
   const levelsDir =
     AppConfigDB.directories?.levelIcons ||
     AppConfigDB.directories?.adventureLevelIcons ||
-    'assets/levels';
+    'Commons/LevelIcons';
   const cleanDir = String(levelsDir).replace(/^\/+|\/+$/g, '');
-  return `./${cleanDir}/level_${levelNum}.${ext}`;
+  return `${TRIVIA_DATA_BASE}${cleanDir}/level_${levelNum}.${ext}`;
 }
 
 function renderMissions() {
@@ -677,7 +678,7 @@ function renderLevelPacks() {
   const grid = document.getElementById('level-packs-grid');
   if (!grid) return;
   grid.innerHTML = '';
-  const packsDir = AppConfigDB.directories?.levelPacksIcons || 'assets/packs';
+  const packsDir = AppConfigDB.directories?.levelPacksIcons || 'Commons/LevelPacksIcons';
   for (let p = 1; p <= MAX_ADVENTURE_LEVELS; p++) {
     const reqScore = (p - 1) * 500;
     const unlocked = p === 1 || AppState.bestScore >= reqScore || p <= AppState.maxLevel;
@@ -690,13 +691,13 @@ function renderLevelPacks() {
     card.appendChild(titleEl);
 
     if (unlocked) {
-      const iconUrl = `./${packsDir.replace(/^\/+/, '')}/LevelPack_${p}.svg`;
+      const iconUrl = `${TRIVIA_DATA_BASE}${packsDir.replace(/^\/+|\/+$/g, '')}/LevelPack_${p}.png`;
       const imgEl = document.createElement('img');
       imgEl.className = 'pack-icon-img';
       imgEl.src = iconUrl;
       imgEl.alt = `${t('packLabel')} ${p}`;
       imgEl.onerror = () => {
-        imgEl.src = './assets/icon.png';
+        imgEl.src = './assets/app-icon-1024×1024.png';
       };
       card.appendChild(imgEl);
     } else {
@@ -1147,13 +1148,22 @@ function openLevelsMenu() {
     iconImg.alt = `${t('level')} ${lvl}`;
     iconImg.loading = 'eager';
     iconImg.decoding = 'async';
+    iconImg.dataset.extStage = 'png';
     iconImg.onerror = () => {
-      const ph = document.createElement('span');
-      ph.className = 'level-node-icon level-icon-fallback';
-      ph.textContent = '💎';
-      iconImg.replaceWith(ph);
+      if (iconImg.dataset.extStage === 'png') {
+        iconImg.dataset.extStage = 'jpg';
+        iconImg.src = getAdventureLevelIconUrl(lvl, 'jpg');
+      } else if (iconImg.dataset.extStage === 'jpg') {
+        iconImg.dataset.extStage = 'webp';
+        iconImg.src = getAdventureLevelIconUrl(lvl, 'webp');
+      } else {
+        const ph = document.createElement('span');
+        ph.className = 'level-node-icon level-icon-fallback';
+        ph.textContent = '💎';
+        iconImg.replaceWith(ph);
+      }
     };
-    iconImg.src = getAdventureLevelIconUrl(lvl, 'svg');
+    iconImg.src = getAdventureLevelIconUrl(lvl, 'png');
 
     const labelSpan = document.createElement('span');
     labelSpan.textContent = tf('levelProgress', { level: lvl, current: unlocked ? 1 : 0, total: 1 });
@@ -1310,7 +1320,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   saveShellState();
 
   const heroImg = document.getElementById('hero-app-icon');
-  if (heroImg) heroImg.onerror = () => { heroImg.src = 'https://placehold.co/512x512/e0f2fe/0369a1?text=Jewel+Blocks'; };
+  if (heroImg) heroImg.onerror = () => { heroImg.src = './assets/app-icon-1024×1024.png'; };
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
