@@ -977,8 +977,9 @@ box-shadow: 0 1px 3px rgba(2, 6, 23, 0.35);
 /* Home: light khaki background; sub-screens keep the rich blue */
 body.landing-light-mode {
 background: radial-gradient(circle at 50% -10%, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 55%), linear-gradient(160deg, #faf3d1 0%, #f0e68c 55%, #e3cf7a 100%);
-color: #4a3410;
 }
+
+body.landing-light-mode #screen-home { color: #4a3410; }
 
 body.subscreen-mode {
 background: radial-gradient(circle at 50% -10%, rgba(125, 211, 252, 0.25), rgba(125, 211, 252, 0) 55%), linear-gradient(160deg, #1e40af 0%, #1d4ed8 55%, #0369a1 100%);
@@ -996,7 +997,7 @@ background: rgba(255, 255, 255, 0.45);
 text-shadow: none;
 }
 
-body.landing-light-mode .icon-btn {
+body.landing-light-mode #screen-home .icon-btn {
 background: rgba(91, 74, 31, 0.18);
 border-color: rgba(91, 74, 31, 0.45);
 color: #4a3410;
@@ -1010,7 +1011,7 @@ color: #4a3410;
 
 /* Game options menu: royal purple theme */
 .bb-overlay {
-background: linear-gradient(160deg, rgba(76, 29, 149, 0.94), rgba(49, 46, 129, 0.94));
+background: radial-gradient(circle at 50% 0%, rgba(253, 224, 71, 0.14), rgba(253, 224, 71, 0) 45%), linear-gradient(160deg, rgba(76, 29, 149, 0.96), rgba(49, 46, 129, 0.96));
 }
 
 .bb-subtitle { color: #e0e7ff; }
@@ -1049,3 +1050,17 @@ border-bottom-width: 2px;
 /* ===== Mission icons from TriviaData ===== */
 .mission-icon { width: 40px; height: 40px; object-fit: contain; flex-shrink: 0; }
 .mission-strip > div { flex: 1; }
+
+/* ===== Visibility & consistency fixes ===== */
+
+/* Dark panels always use light text */
+.side-drawer,
+.modal-card { color: #f8fafc; }
+
+/* Pack game cards are buttons — force light text instead of default black */
+.pack-game-card { color: #f8fafc; }
+.pack-game-meta strong { color: #fff; }
+
+/* Uniform crystalline option buttons */
+.menu-buttons-group .btn-3d { min-width: 260px; }
+.btn-3d { border-bottom-width: 6px; }
