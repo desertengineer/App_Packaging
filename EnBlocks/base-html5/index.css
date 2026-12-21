@@ -971,3 +971,81 @@ box-shadow: 0 1px 3px rgba(2, 6, 23, 0.35);
 }
 
 .btn-3d svg { width: 20px; height: 20px; }
+
+/* ===== Khaki home, saturated buttons, royal options menu ===== */
+
+/* Home: light khaki background; sub-screens keep the rich blue */
+body.landing-light-mode {
+background: radial-gradient(circle at 50% -10%, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 55%), linear-gradient(160deg, #faf3d1 0%, #f0e68c 55%, #e3cf7a 100%);
+color: #4a3410;
+}
+
+body.subscreen-mode {
+background: radial-gradient(circle at 50% -10%, rgba(125, 211, 252, 0.25), rgba(125, 211, 252, 0) 55%), linear-gradient(160deg, #1e40af 0%, #1d4ed8 55%, #0369a1 100%);
+}
+
+/* Home text & controls readable on khaki */
+body.landing-light-mode .game-title {
+color: #4a3410;
+text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6), 0 2px 4px rgba(90, 70, 20, 0.25);
+}
+
+body.landing-light-mode .app-footer {
+color: #5b4a1f;
+background: rgba(255, 255, 255, 0.45);
+text-shadow: none;
+}
+
+body.landing-light-mode .icon-btn {
+background: rgba(91, 74, 31, 0.18);
+border-color: rgba(91, 74, 31, 0.45);
+color: #4a3410;
+}
+
+/* More saturated home button colors */
+.btn-play { --crystal-light: #38bdf8; --crystal-main: #0284c7; --crystal-dark: #075985; }
+.btn-bonus { --crystal-light: #fbbf24; --crystal-main: #d97706; --crystal-dark: #92400e; }
+.btn-missions { --crystal-light: #a78bfa; --crystal-main: #7c3aed; --crystal-dark: #4c1d95; }
+.btn-leaderboard { --crystal-light: #34d399; --crystal-main: #059669; --crystal-dark: #065f46; }
+
+/* Game options menu: royal purple theme */
+.bb-overlay {
+background: linear-gradient(160deg, rgba(76, 29, 149, 0.94), rgba(49, 46, 129, 0.94));
+}
+
+.bb-subtitle { color: #e0e7ff; }
+
+/* Crystal-shaped option buttons with consistent palette + gloss */
+.btn-3d {
+position: relative;
+border: none;
+border-bottom: 5px solid rgba(0, 0, 0, 0.35);
+clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 30%, 100% 70%, calc(100% - 14px) 100%, 14px 100%, 0 70%, 0 30%);
+box-shadow: none;
+filter: drop-shadow(0 4px 6px rgba(2, 6, 23, 0.4));
+padding: 12px 22px;
+text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.btn-green { background: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.06) 40%, rgba(255, 255, 255, 0) 60%), linear-gradient(165deg, #34d399 0%, #10b981 50%, #047857 100%); }
+.btn-amber { background: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.06) 40%, rgba(255, 255, 255, 0) 60%), linear-gradient(165deg, #fbbf24 0%, #f59e0b 50%, #b45309 100%); }
+.btn-purple { background: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.06) 40%, rgba(255, 255, 255, 0) 60%), linear-gradient(165deg, #a78bfa 0%, #8b5cf6 50%, #6d28d9 100%); }
+.btn-blue { background: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.06) 40%, rgba(255, 255, 255, 0) 60%), linear-gradient(165deg, #38bdf8 0%, #0ea5e9 50%, #0369a1 100%); }
+.btn-slate { background: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.06) 40%, rgba(255, 255, 255, 0) 60%), linear-gradient(165deg, #94a3b8 0%, #64748b 50%, #334155 100%); }
+
+.btn-3d:hover {
+transform: translateY(-2px);
+filter: drop-shadow(0 6px 10px rgba(2, 6, 23, 0.5)) brightness(1.08);
+}
+
+.btn-3d:active {
+transform: translateY(2px);
+border-bottom-width: 2px;
+}
+
+.btn-3d svg { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4)); }
+
+/* ===== Mission icons from TriviaData ===== */
+.mission-icon { width: 40px; height: 40px; object-fit: contain; flex-shrink: 0; }
+.mission-strip > div { flex: 1; }
