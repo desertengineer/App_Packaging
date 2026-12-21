@@ -1158,3 +1158,8 @@ filter: brightness(1.06);
 transform: translateY(3px);
 box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25), 0 4px 8px rgba(2, 6, 23, 0.4);
 }
+
+/* ===== Larger button fonts (landing page + game menu) ===== */
+
+.crystal-3d-btn { font-size: 1.3rem; }
+.btn-3d { font-size: 1.25rem; }
