@@ -893,3 +893,81 @@ background: linear-gradient(160deg, rgba(30, 64, 175, 0.9), rgba(2, 132, 199, 0.
 color: #e0f2fe;
 text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
 }
+
+/* ===== Crystal buttons v2: vivid colors, raised 3D, facets, bold icons ===== */
+
+/* Richer background (less white haze) */
+html,
+body {
+background: radial-gradient(circle at 50% -10%, rgba(125, 211, 252, 0.25), rgba(125, 211, 252, 0) 55%), linear-gradient(160deg, #1e40af 0%, #1d4ed8 55%, #0369a1 100%);
+}
+
+/* Gold frame with a thick base = raised crystal look */
+.crystal-3d-btn {
+padding: 16px 32px;
+background: linear-gradient(180deg, #f9e2a0 0%, #d4af37 40%, #8a6d1f 100%);
+filter: drop-shadow(0 7px 10px rgba(2, 6, 23, 0.45));
+transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+/* Top crystal face: vivid gradient + gloss, raised above the thick base */
+.crystal-3d-btn::before {
+inset: 3px 3px 10px 3px;
+background: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.08) 35%, rgba(255, 255, 255, 0) 55%), linear-gradient(165deg, var(--crystal-light) 0%, var(--crystal-main) 50%, var(--crystal-dark) 100%);
+}
+
+/* Left facet highlight = crystalline edge */
+.crystal-3d-btn::after {
+inset: 3px 3px 10px 3px;
+clip-path: polygon(16px 0, 42% 0, 26% 100%, 16px 100%, 0 70%, 0 30%);
+background: linear-gradient(135deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0) 65%);
+}
+
+/* Vivid, consistent colors */
+.btn-play { --crystal-light: #7dd3fc; --crystal-main: #0ea5e9; --crystal-dark: #0369a1; }
+.btn-bonus { --crystal-light: #fde047; --crystal-main: #f59e0b; --crystal-dark: #b45309; }
+.btn-missions { --crystal-light: #c4b5fd; --crystal-main: #8b5cf6; --crystal-dark: #6d28d9; }
+.btn-leaderboard { --crystal-light: #6ee7b7; --crystal-main: #10b981; --crystal-dark: #047857; }
+
+/* Hover lift + press feedback */
+.crystal-3d-btn:hover {
+transform: translateY(-3px);
+filter: drop-shadow(0 10px 16px rgba(2, 6, 23, 0.5)) brightness(1.06);
+}
+
+.crystal-3d-btn:active { transform: translateY(2px); }
+
+.crystal-3d-btn:active::before,
+.crystal-3d-btn:active::after { inset: 3px 3px 6px 3px; }
+
+/* Bold, clear icons */
+.btn-icon {
+width: 40px;
+height: 40px;
+background: rgba(255, 255, 255, 0.25);
+border: 2px solid rgba(255, 255, 255, 0.6);
+box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.3), 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+
+.btn-icon svg {
+width: 28px;
+height: 28px;
+filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4));
+}
+
+/* Play screen buttons: 3D depth and press */
+.btn-3d {
+border-bottom: 4px solid rgba(0, 0, 0, 0.35);
+box-shadow: 0 4px 8px rgba(2, 6, 23, 0.35);
+transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+}
+
+.btn-3d:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+.btn-3d:active {
+transform: translateY(2px);
+border-bottom-width: 2px;
+box-shadow: 0 1px 3px rgba(2, 6, 23, 0.35);
+}
+
+.btn-3d svg { width: 20px; height: 20px; }
