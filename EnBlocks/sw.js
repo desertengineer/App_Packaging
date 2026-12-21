@@ -1,4 +1,4 @@
-const CACHE_NAME = 'enblocks-2026-v4';
+const CACHE_NAME = 'jewel-blocks-puzzle-2026-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -64,7 +64,7 @@ self.addEventListener('fetch', event => {
 });
 
 self.addEventListener('push', event => {
-  let payload = { title: 'ENBLOCKS 2026', body: 'New challenge available!', url: './' };
+  let payload = { title: 'Jewel Blocks Puzzle 2026', body: 'New challenge available!', url: './' };
   try {
     if (event.data) {
       const parsed = event.data.json();

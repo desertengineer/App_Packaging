@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ENBLOCKS 2026 — GEOGRAPHY TRIVIA SHELL + MAGIC BLOCK BLITZ ENGINE
+   JEWEL BLOCKS PUZZLE 2026 — APP SHELL + PUZZLE ENGINE
    ========================================================================== */
 
 const STORAGE_KEY = 'ENBLOCKS_2026_STATE_V1';
@@ -16,7 +16,7 @@ const SUPPORTED_LANGUAGES = [
 ];
 
 const FALLBACK_LABELS = {
-  appTitle: 'Magic Block Blitz 2026',
+  appTitle: 'Jewel Blocks Puzzle 2026',
   settingsTitle: 'SETTINGS & INFO',
   selectLanguage: 'Select Language',
   notifications: 'NOTIFICATIONS',
@@ -56,7 +56,7 @@ function sanitizePlaceholderToken(val, fallback = '') {
 const DEFAULT_APP_CONFIG = {
   appId: 'ENBLOCKS',
   storageKey: 'ENBLOCKS_2026_STATE_V1',
-  appName: 'Magic Block Blitz 2026',
+  appName: 'Jewel Blocks Puzzle 2026',
   version: '2026.2.0',
   defaultLanguage: 'en',
   maxAdventureLevels: MAX_ADVENTURE_LEVELS,
@@ -1299,7 +1299,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     AppConfigDB = cloneDefaultConfig();
   }
 
-  const cleanTitle = sanitizePlaceholderToken(AppConfigDB.appName, 'Magic Block Blitz 2026');
+  const cleanTitle = sanitizePlaceholderToken(AppConfigDB.appName, 'Jewel Blocks Puzzle 2026');
   document.title = cleanTitle;
   const homeTitle = document.getElementById('home-app-title');
   if (homeTitle && !StringsDB?.[AppState.lang]?.appTitle) homeTitle.textContent = cleanTitle;
@@ -1310,7 +1310,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   saveShellState();
 
   const heroImg = document.getElementById('hero-app-icon');
-  if (heroImg) heroImg.onerror = () => { heroImg.src = 'https://placehold.co/512x512/e0f2fe/0369a1?text=ENBLOCKS'; };
+  if (heroImg) heroImg.onerror = () => { heroImg.src = 'https://placehold.co/512x512/e0f2fe/0369a1?text=Jewel+Blocks'; };
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
