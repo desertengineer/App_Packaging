@@ -1,146 +1,146 @@
 [
   {
     "id": "bonus-01",
-    "title": "Jewel Blocks Puzzle 2026",
+    "title": "Babel Tower",
     "description": {
-      "En": "Enjoy a fun block puzzle game with block matching. Clear lines, create combos, and achieve high scores.",
-      "Es": "Disfruta de un divertido juego de puzle con combinación de bloques. Limpia líneas, crea combos y logra puntuaciones altas.",
-      "Fr": "Profitez d'un jeu de puzzle amusant avec association de blocs. Éliminez des lignes, créez des combos et visez les meilleurs scores.",
-      "Ar": "استمتع بلعبة ألغاز مكعبات ممتعة تعتمد على المطابقة. امسح الخطوط، وحقق تركيبات متتالية، وسجل أعلى النقاط."
+      "En": "In Babel Tower, mine resources and craft them into bricks as you race to construct the mythical Tower of Babel.",
+      "Es": "En la Torre Babel, extrae recursos y fabrica estos hasta convertirlos en ladrillos mientras corres para construir la mítica Torre de Babel.",
+      "Fr": "Dans la Tour Babel, extrais des ressources et fabriques-les en briques tout en courant pour construire la mythique Tour de Babel.",
+      "Ar": "في برج بابل، استخرج الموارد وصنعها إلى طوب أثناء السباق لبناء برج بابل الأسطوري."
     },
-    "image": "https://raw.githubusercontent.com/3worksmoulay-lab/TriviaData/main/Commons/BonusGamesIcons/MyGame1.jpg",
-    "url": "https://bekeiratsoftwares.com/Apps/EnBlocks2026/"
+    "image": "https://img.gamepix.com/games/babel-tower/cover/babel-tower.png?w=320",
+    "url": "https://bekeiratsoftwares.com/pages/game.html?id=GP45TBR"
   },
   {
     "id": "bonus-02",
-    "title": "Tile Master 2048",
+    "title": "Bomber Friends",
     "description": {
-      "En": "Slide, merge, and reach 2048 in this addictive number puzzle game.",
-      "Es": "Desliza, combina y alcanza el 2048 en este adictivo juego de puzle numérico.",
-      "Fr": "Faites glisser, fusionnez et atteignez 2048 dans ce jeu de puzzle numérique captivant.",
-      "Ar": "اسحب وادمج للوصول إلى 2048 في لعبة الألغاز الرقمية الشيقة هذه."
+      "En": "Navigate explosive mazes in Bomber Friends, a dynamic blend of puzzle, action, and strategy.",
+      "Es": "Navega por laberintos explosivos en Bomber Friends, una dinámica mezcla de rompecabezas, acción y estrategia.",
+      "Fr": "Naviguez dans des labyrinthes explosifs dans Bomber Friends, un mélange dynamique de puzzle, d’action et de stratégie.",
+      "Ar": "تنقل في متاهات متفجرة في Bomber Friends، مزيج ديناميكي من الألغاز والحركة والاستراتيجية."
     },
-    "image": "https://raw.githubusercontent.com/3worksmoulay-lab/TriviaData/main/Commons/BonusGamesIcons/MyGame2.jpg",
-    "url": "https://bekeiratsoftwares.com/Apps/EnTiles2048/"
+    "image": "https://img.gamepix.com/games/bomber-friends/cover/bomber-friends.png?w=320",
+    "url": "https://bekeiratsoftwares.com/pages/game.html?id=GP40344"
   },
   {
     "id": "bonus-03",
-    "title": "Roll The Ball 2",
+    "title": "Bus Parking Out",
     "description": {
-      "En": "One of the best brain storming puzzle game. An addictive slide puzzle game which refresh your brain.",
-      "Es": "Uno de los mejores juegos de ingenio. Un adictivo puzle deslizante que refresca tu mente.",
-      "Fr": "L'un des meilleurs jeux de réflexion. Un puzzle coulissant captivant qui stimule l'esprit.",
-      "Ar": "من أفضل ألعاب تنشيط الذهن؛ لعبة ألغاز انزلاقية ممتعة تنعش عقلك."
+      "En": "Logic meets strategy! Operate 3 types of buses in 8 vibrant colors, each requiring careful planning.",
+      "Es": "¡La lógica se encuentra con la estrategia! Opera 3 tipos de autobuses en 8 colores vibrantes, cada uno requiriendo una planificación cuidadosa.",
+      "Fr": "La logique rencontre la stratégie ! Exploitez 3 types de bus dans 8 couleurs vibrantes, chacun nécessitant une planification minutieuse.",
+      "Ar": "المنطق يلتقي بالاستراتيجية! شغل 3 أنواع من الحافلات بألوان زاهية 8، كل منها يتطلب تخطيطا دقيقا."
     },
-    "image": "https://raw.githubusercontent.com/3worksmoulay-lab/TriviaData/main/Commons/BonusGamesIcons/MyGame3.jpg",
-    "url": "https://bekeiratsoftwares.com/pages/game.html?id=GM15490"
+    "image": "https://static.playgama.com/p-img/pg/bus-parking-out/big_preview/30e059305887425ebc14dabc30d577ac?width=448",
+    "url": "https://bekeiratsoftwares.com/pages/game.html?id=PG114940"
   },
   {
     "id": "bonus-04",
-    "title": "Woodoku Online",
+    "title": "ChasingHunters",
     "description": {
-      "En": "Your goal is to put the blocks into the box and fill them and then eliminate them after filling them horizontally or vertically, testing your patience and carefulness.",
-      "Es": "Tu objetivo es colocar los bloques en el tablero y eliminarlos al completar filas horizontales o verticales, poniendo a prueba tu paciencia y precisión.",
-      "Fr": "Votre objectif est de placer les blocs dans la grille et de les éliminer en complétant des lignes horizontales ou verticales, mettant à l'épreuve votre patience et votre soin.",
-      "Ar": "هدفك هو وضع المكعبات في اللوحة وإزالتها عند إكمال صفوف أفقية أو رأسية، مما يختبر صبرك ودقتك."
+      "En": "Dive into the dust-filled boots of a bounty hunter in ChasingHunters.",
+      "Es": "Sumérgete en las botas llenas de polvo de un cazarrecompensas en ChasingHunters.",
+      "Fr": "Plongez dans les bottes poussiéreuses d’un chasseur de primes dans ChasingHunters.",
+      "Ar": "اغص في أحذية صائد الجوائز المملوءة بالغبار في ChasingHunters."
     },
-    "image": "https://raw.githubusercontent.com/3worksmoulay-lab/TriviaData/main/Commons/BonusGamesIcons/MyGame4.jpg",
-    "url": "https://bekeiratsoftwares.com/pages/game.html?id=GM14788"
+    "image": "https://img.gamepix.com/games/chasinghunters/cover/chasinghunters.png?w=320",
+    "url": "https://bekeiratsoftwares.com/pages/game.html?id=GPN0GNI"
   },
   {
     "id": "bonus-05",
-    "title": "Dirt Bike Stunts Puzzle",
+    "title": "Create youre Obby skin",
     "description": {
-      "En": "In this game, you have a total of 6 jigsaw puzzles. You need to start from the first one and go to the next image.",
-      "Es": "En este juego tienes un total de 6 puzles. Debes empezar por el primero y pasar a la siguiente imagen.",
-      "Fr": "Dans ce jeu, vous disposez de 6 puzzles. Commencez par le premier et passez à l'image suivante.",
-      "Ar": "تضم هذه اللعبة 6 أحجيات صور؛ ابدأ بالأولى ثم انتقل إلى الصورة التالية."
+      "En": "Become a pro with endless robux, Exclusive Codes Packs, Claim Exclusive Codes, Get Unlimited Skins, Robux Clicker, Avatar Creator, Wheel Spi",
+      "Es": "Conviértete en un profesional con infinitos robux, paquetes de códigos exclusivos, reclama códigos exclusivos, consigue skins ilimitados, Robux Clicker, creador de avatares, Wheel Spi",
+      "Fr": "Devenez un pro avec des robux sans fin, des packs de codes exclusifs, des codes exclusifs pour réclamer, obtenir des skins illimités, un clic-clic Robux, un créateur d’avatar, un spi de roue",
+      "Ar": "كن محترفا مع روبوكس لا نهائي، حزم رموز حصرية، مطالبة بالرموز الحصرية، احصل على أشكال غير محدودة، نقر روبوكس، منشئ أفاتار، عجلة Spi"
     },
-    "image": "https://raw.githubusercontent.com/3worksmoulay-lab/TriviaData/main/Commons/BonusGamesIcons/MyGame5.jpg",
-    "url": "https://bekeiratsoftwares.com/pages/game.html?id=GM15151"
+    "image": "https://static.playgama.com/p-img/pg/create-youre-obby-skin/big_preview/7f25c55ceab1497b9c046b49506ea698?width=448",
+    "url": "https://bekeiratsoftwares.com/pages/game.html?id=PG124722"
   },
   {
     "id": "bonus-06",
-    "title": "Hummer Jeep Puzzle",
+    "title": "Doctor Teeth 2",
     "description": {
-      "En": "You have 6 images in three modes to play. Choose one of the modes for the game that you previously choose and start it to play.",
-      "Es": "Tienes 6 imágenes y tres modos de juego. Elige un modo para la imagen seleccionada y empieza a jugar.",
-      "Fr": "Vous avez 6 images et trois modes de jeu. Choisissez un mode pour votre image et lancez la partie.",
-      "Ar": "لديك 6 صور بثلاثة أنماط للعب؛ اختر النمط المناسب للصورة التي تحددها وابدأ اللعب."
+      "En": "Transform your dental dread into fun with Doctor Teeth 2! Tackle quirky patients' bizarre tooth troubles in this 2D puzzle adventure.",
+      "Es": "¡Transforma tu pavor dental en diversión con Doctor Teeth 2! Resuelve los extraños problemas dentales de los peculiares pacientes en esta aventura de rompecabezas en 2D.",
+      "Fr": "Transformez votre peur dentaire en plaisir avec Doctor Teeth 2 ! Affrontez les problèmes dentaires bizarres de patients bizarres dans cette aventure de puzzle en 2D.",
+      "Ar": "حول رهبة الأسنان إلى متعة مع دكتور تيث 2! واجه مشاكل الأسنان الغريبة للمرضى الغريبين في هذه المغامرة ثنائية الأبعاد."
     },
-    "image": "https://raw.githubusercontent.com/3worksmoulay-lab/TriviaData/main/Commons/BonusGamesIcons/MyGame6.jpg",
-    "url": "https://bekeiratsoftwares.com/pages/game.html?id=GM15090"
+    "image": "https://img.gamepix.com/games/doctor-teeth-2/cover/doctor-teeth-2.png?w=320",
+    "url": "https://bekeiratsoftwares.com/pages/game.html?id=GPT258H"
   },
   {
     "id": "bonus-07",
-    "title": "Block Legend Puzzle",
+    "title": "Empire Tower Defense - Zombie Fortress",
     "description": {
-      "En": "Just have a try, you will love it! make full lines vertically or horizontally to clear the blocks and to get a high score.",
-      "Es": "¡Pruébalo y te encantará! Completa líneas verticales u horizontales para eliminar bloques y lograr una gran puntuación.",
-      "Fr": "Essayez-le, vous allez adorer ! Formez des lignes complètes verticalement ou horizontalement pour effacer les blocs et marquer gros.",
-      "Ar": "جرّبه وستحبه! كوّن خطوطاً كاملة أفقياً أو رأسياً لمسح المكعبات وتحقيق نقاط عالية."
+      "En": "Command your fortress's defense against relentless zombie hordes in Empire Tower Defense: Zombie Fortress.",
+      "Es": "Dirige la defensa de tu fortaleza contra hordas implacables de zombis en Empire Tower Defense: Zombie Fortress.",
+      "Fr": "Commandez la défense de votre forteresse contre des hordes de zombies implacables dans Empire Tower Defense : Zombie Fortress.",
+      "Ar": "ابدأ الدفاع عن حصنك ضد جحافل الزومبي التي لا ترحم في Empire Tower Defense: Zombie Fortress."
     },
-    "image": "https://raw.githubusercontent.com/3worksmoulay-lab/TriviaData/main/Commons/BonusGamesIcons/MyGame7.jpg",
-    "url": "https://bekeiratsoftwares.com/pages/game.html?id=GM14759"
+    "image": "https://img.gamepix.com/games/zombie-fortress-defense-empire/cover/zombie-fortress-defense-empire.png?w=320",
+    "url": "https://bekeiratsoftwares.com/pages/game.html?id=GPER93R"
   },
   {
     "id": "bonus-08",
-    "title": "Word Search Master",
+    "title": "Escaping Blockov",
     "description": {
-      "En": "Word search is an amazing puzzle game which can help you to improve your grammar skills to another level.",
-      "Es": "La sopa de letras es un juego de puzle fantástico que ayuda a mejorar tu vocabulario y habilidades lingüísticas.",
-      "Fr": "Les mots mêlés sont un jeu de réflexion idéal pour enrichir votre vocabulaire et progresser.",
-      "Ar": "لعبة البحث عن الكلمات أحجية رائعة تساعدك على تطوير مفرداتك ومهاراتك اللغوية."
+      "En": "Escaping Blockov is a blocky top-down extraction shooter.",
+      "Es": "Escaping Blockov es un shooter de extracción vertical y cuadrado desde arriba.",
+      "Fr": "Escaping Blockov est un shooter d’extraction pixelisé et vertical.",
+      "Ar": "Esescapeing Blockov هي لعبة إطلاق نار استخراج من الأعلى إلى الأسفل."
     },
-    "image": "https://raw.githubusercontent.com/3worksmoulay-lab/TriviaData/main/Commons/BonusGamesIcons/MyGame8.jpg",
-    "url": "https://bekeiratsoftwares.com/pages/game.html?id=GM14072"
+    "image": "https://static.playgama.com/p-img/pg/escaping-blockov/big_preview/eb718eea83da415bb5efca1c7277e313?width=448",
+    "url": "https://bekeiratsoftwares.com/pages/game.html?id=PG127659"
   },
   {
     "id": "bonus-09",
-    "title": "My Little Unicorn",
+    "title": "Flying Robot Transform Car Games",
     "description": {
-      "En": "Unicorns coloring game is an app for everyone who loves to create, color, learn English and just have fun and enjoy the drawing.",
-      "Es": "Un juego de colorear unicornios ideal para quienes disfrutan creando, pintando y divirtiéndose con el dibujo.",
-      "Fr": "Un jeu de coloriage de licornes parfait pour créer, colorier et s'amuser avec le dessin.",
-      "Ar": "لعبة تلوين وحيد القرن مناسبة لمحبي الإبداع والتلوين والاستمتاع بالرسم."
+      "En": "Transform into a powerful Wolf Robot and battle enemy machines in an open-world futuristic city.",
+      "Es": "Transfórmate en un poderoso Robot Lobo y combate máquinas enemigas en una ciudad futurista de mundo abierto.",
+      "Fr": "Transformez-vous en un puissant Robot Loup et combattez des machines ennemies dans une ville futuriste en monde ouvert.",
+      "Ar": "تحول إلى روبوت ذئب قوي وقاتل آلات العدو في مدينة مستقبلية مفتوحة العالم."
     },
-    "image": "https://raw.githubusercontent.com/3worksmoulay-lab/TriviaData/main/Commons/BonusGamesIcons/MyGame9.jpg",
-    "url": "https://bekeiratsoftwares.com/pages/game.html?id=GM13779"
+    "image": "https://static.playgama.com/p-img/pg/preview/ddf7da26f6414bc4b9828f964cc74de6?width=448",
+    "url": "https://bekeiratsoftwares.com/pages/game.html?id=PG123587"
   },
   {
-    "id": "bonus-10",
-    "title": "Princess Royal Dream Wedding",
+    "id": "bonus-010",
+    "title": "Funny Bone Surgery",
     "description": {
-      "En": "The beautiful Ice Princess has finally chosen her Prince Charming, and the princess is lucky to have you as her wedding stylist and planner! Now’s your chance to show that you’re the best wedding planner around",
-      "Es": "¡La princesa ha elegido a su príncipe y cuenta contigo como estilista y organizadora de su boda! Demuestra tu estilo.",
-      "Fr": "La princesse a choisi son prince et compte sur vous comme styliste et organisatrice de mariage ! Montrez votre talent.",
-      "Ar": "اختارت الأميرة أميرها وتعتمد عليك لتنسيق إطلالتها وتنظيم حفل زفافها؛ أظهر لمساتك الإبداعية."
+      "En": "Dive into the quirky world of Funny Bone Surgery, where you’ll guide Leah's recovery from skateboard mishaps.",
+      "Es": "Sumérgete en el peculiar mundo de Funny Bone Surgery, donde guiarás a Leah en la recuperación de accidentes con el monopatín.",
+      "Fr": "Plongez dans l’univers original de Funny Bone Surgery, où vous guiderez Leah dans sa récupération après des accidents de skateboard.",
+      "Ar": "اغمر نفسك في عالم Funny Bone Surgery الغريب، حيث سترشدها في تعافي ليا من حوادث التزلج."
     },
-    "image": "https://raw.githubusercontent.com/3worksmoulay-lab/TriviaData/main/Commons/BonusGamesIcons/MyGame10.jpg",
-    "url": "https://bekeiratsoftwares.com/pages/game.html?id=GM13801"
+    "image": "https://img.gamepix.com/games/funny-bone-surgery/cover/funny-bone-surgery.png?w=320",
+    "url": "https://bekeiratsoftwares.com/pages/game.html?id=GPS121Y"
   },
   {
-    "id": "bonus-11",
-    "title": "Math Kids Game",
+    "id": "bonus-011",
+    "title": "Gelatino",
     "description": {
-      "En": "Your kids will love to play, and the more they do the better their math skills will become.",
-      "Es": "A los niños les encantará jugar y, cuanto más practiquen, mejores serán sus habilidades matemáticas.",
-      "Fr": "Les enfants adoreront jouer et amélioreront leurs compétences en mathématiques au fil des parties.",
-      "Ar": "سيحب الأطفال اللعب ومع كل جولة ستتحسن مهاراتهم الحسابية بشكل أكبر."
+      "En": "Guide a courageous popsicle on a cooling adventure in Gelatino! Swing past traps, snag ice cubes, and dodge bushels of blazing heat to extend your minty fresh e",
+      "Es": "¡Guía a un valiente helado en una aventura refrescante en Gelatino! ¡Pasa junto a trampas, agarra cubitos de hielo y esquiva grandes cantidades de calor abrasador para prolongar tu e fresco de menta",
+      "Fr": "Guidaz une sucette glacée courageuse dans une aventure rafraîchissante à Gelatino ! Balancez-vous devant les pièges, attrapez des glaçons et esquivez des boisseaux de chaleur brûlante pour prolonger votre e frais à la menthe",
+      "Ar": "ارد مصاصة شجاعة في مغامرة باردة في الجيلاتينو! تأرجح بجانب الفخاخ، واحصل على مكعبات الثلج، وتجنب أكواس من الحرارة الحارقة لتمديد طائرتك الطازجة النعناعية"
     },
-    "image": "https://raw.githubusercontent.com/3worksmoulay-lab/TriviaData/main/Commons/BonusGamesIcons/MyGame11.jpg",
-    "url": "https://bekeiratsoftwares.com/pages/game.html?id=GM13241"
+    "image": "https://img.gamepix.com/games/gelatino/cover/gelatino.png?w=320",
+    "url": "https://bekeiratsoftwares.com/pages/game.html?id=GPIE9OL"
   },
   {
-    "id": "bonus-12",
-    "title": "Summer Dress Up",
+    "id": "bonus-012",
+    "title": "Grand City Driving 2",
     "description": {
-      "En": "Help the girl to get ready for their fun summer beach vacation ! Dress them up in fabulous beach attire & accessories.",
-      "Es": "¡Ayuda a prepararse para unas divertidas vacaciones de verano en la playa con conjuntos y accesorios playeros!",
-      "Fr": "Aidez à préparer des vacances d'été à la plage avec des tenues et accessoires estivaux !",
-      "Ar": "ساعد على الاستعداد لعطلة صيفية ممتعة على الشاطئ بأزياء وإكسسوارات صيفية مميزة."
+      "En": "Cruise through a vast, empty city in Grand City Driving 2, where sleek sports cars await your command.",
+      "Es": "Navega por una vasta y vacía ciudad en Grand City Driving 2, donde los coches deportivos de estilo te esperan el mando.",
+      "Fr": "Parcourez une vaste ville vide dans Grand City Driving 2, où des voitures de sport élégantes attendent vos ordres.",
+      "Ar": "تجول عبر مدينة شاسعة وخالية في Grand City Driving 2، حيث تنتظرك سيارات رياضية أنيقة."
     },
-    "image": "https://raw.githubusercontent.com/3worksmoulay-lab/TriviaData/main/Commons/BonusGamesIcons/MyGame12.jpg",
-    "url": "https://bekeiratsoftwares.com/pages/game.html?id=GM12638"
+    "image": "https://img.gamepix.com/games/grand-city-driving-2/cover/grand-city-driving-2.png?w=320",
+    "url": "https://bekeiratsoftwares.com/pages/game.html?id=GP2IGY2"
   }
 ]
