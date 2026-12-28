@@ -1,0 +1,107 @@
+name: Bump Build, Re-Sign & Upload IPA to TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: 'New CFBundleVersion (must be > 9)'
+        required: true
+        default: '10'
+
+jobs:
+  upload:
+    name: Re-Sign & Upload ${{ vars.GENERIC_APP_NAME }} to TestFlight
+    runs-on: macos-latest
+    environment: Dynamic-Environment
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify IPA exists
+        run: ls -lh "${{ vars.GENERIC_IPA_DIRECTORY }}/App.ipa"
+
+      - name: Import Distribution Certificate & Provisioning Profile
+        env:
+          P12_BASE64: ${{ secrets.IOS_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.IOS_P12_PASSWORD }}
+          PROVISION_BASE64: ${{ secrets.IOS_PROVISION_BASE64 }}
+        run: |
+          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+          printf '%s' "$PROVISION_BASE64" | base64 --decode > ~/Library/MobileDevice/Provisioning\ Profiles/eeyowrd.mobileprovision
+          printf '%s' "$P12_BASE64" | base64 --decode > distribution.p12
+
+          security create-keychain -p actions build.keychain
+          security default-keychain -s build.keychain
+          security unlock-keychain -p actions build.keychain
+          security set-keychain-settings -lut 21600 build.keychain
+          security import distribution.p12 -k build.keychain -P "$P12_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k actions build.keychain
+
+      - name: Bump CFBundleVersion to ${{ github.event.inputs.build_number }} & Re-Sign IPA
+        run: |
+          IPA_PATH="$GITHUB_WORKSPACE/${{ vars.GENERIC_IPA_DIRECTORY }}/App.ipa"
+          WORK_DIR=$(mktemp -d)
+          unzip -q "$IPA_PATH" -d "$WORK_DIR"
+
+          APP_PATH=$(find "$WORK_DIR/Payload" -name "*.app" -maxdepth 1)
+          echo "Found app bundle: $APP_PATH"
+
+          # 1. Update CFBundleVersion in Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${{ github.event.inputs.build_number }}" "$APP_PATH/Info.plist"
+
+          # 2. Replace embedded.mobileprovision
+          cp ~/Library/MobileDevice/Provisioning\ Profiles/eeyowrd.mobileprovision "$APP_PATH/embedded.mobileprovision"
+
+          # 3. Extract entitlements from the provisioning profile
+          security cms -D -i "$APP_PATH/embedded.mobileprovision" | plutil -extract Entitlements xml1 -o "$WORK_DIR/entitlements.plist" -
+
+          # 4. Find Apple Distribution signing identity
+          SIGN_ID=$(security find-identity -v -p codesigning build.keychain | grep "Apple Distribution" | head -n 1 | awk -F'"' '{print $2}')
+          echo "Signing with identity: $SIGN_ID"
+
+          # 5. Re-sign embedded frameworks/dylibs first (inside-out signing)
+          if [ -d "$APP_PATH/Frameworks" ]; then
+            find "$APP_PATH/Frameworks" -maxdepth 1 \( -name "*.framework" -o -name "*.dylib" \) -exec codesign --force --sign "$SIGN_ID" --timestamp=none {} \;
+          fi
+
+          # 6. Re-sign the main .app bundle with entitlements
+          codesign --force --sign "$SIGN_ID" --entitlements "$WORK_DIR/entitlements.plist" --timestamp=none "$APP_PATH"
+
+          # 7. Verify signature before repacking
+          codesign --verify --deep --strict --verbose=2 "$APP_PATH"
+
+          # 8. Repackage into App.ipa (preserve Symbols if present)
+          rm -f "$IPA_PATH"
+          cd "$WORK_DIR"
+          if [ -d "Symbols" ]; then
+            zip -qr "$IPA_PATH" Payload Symbols
+          else
+            zip -qr "$IPA_PATH" Payload
+          fi
+
+      - name: Decode API Private Key
+        id: decode_key
+        run: |
+          KEY_DECODED=$(printf '%s' "${{ secrets.APP_STORE_CONNECT_KEY_CONTENT }}" | base64 -d)
+          {
+            echo "key<<EOF"
+            printf '%s\n' "$KEY_DECODED"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Upload IPA to TestFlight
+        uses: apple-actions/upload-testflight-build@v5
+        with:
+          app-path: ${{ vars.GENERIC_IPA_DIRECTORY }}/App.ipa
+          issuer-id: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          api-key-id: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          api-private-key: ${{ steps.decode_key.outputs.key }}
+          backend: AppStoreAPI
+          wait-for-processing: 'false'
+
+      - name: Cleanup Keychain & Temp Files
+        if: always()
+        run: |
+          security delete-keychain build.keychain || true
+          rm -f distribution.p12
