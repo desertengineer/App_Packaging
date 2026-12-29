@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "AA0000000000000000000004"
-               BuildableName = "Spino.app"
-               BlueprintName = "Spino"
-               ReferencedContainer = "container:Spino.xcodeproj">
+               BuildableName = "AimPoint.app"
+               BlueprintName = "AimPoint"
+               ReferencedContainer = "container:AimPoint.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -45,9 +45,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "AA0000000000000000000004"
-            BuildableName = "Spino.app"
-            BlueprintName = "Spino"
-            ReferencedContainer = "container:Spino.xcodeproj">
+            BuildableName = "AimPoint.app"
+            BlueprintName = "AimPoint"
+            ReferencedContainer = "container:AimPoint.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>

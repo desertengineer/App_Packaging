@@ -9,31 +9,19 @@
 /* Begin PBXBuildFile section */
 		AA00000000000000000000C8 /* AppEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000064 /* AppEntry.swift */; };
 		AA00000000000000000000C9 /* Brand.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000065 /* Brand.swift */; };
-		AA00000000000000000000CA /* Wordmark.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000066 /* Wordmark.swift */; };
+		AA00000000000000000000CA /* Layouts.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000066 /* Layouts.swift */; };
 		AA00000000000000000000CB /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000067 /* RootView.swift */; };
-		AA00000000000000000000CC /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000068 /* HomeView.swift */; };
-		AA00000000000000000000CD /* AlertsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000069 /* AlertsView.swift */; };
-		AA00000000000000000000CE /* SocialView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000006A /* SocialView.swift */; };
-		AA00000000000000000000CF /* PlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000006B /* PlayView.swift */; };
-		AA00000000000000000000D0 /* AppTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000006C /* AppTabBar.swift */; };
-		AA00000000000000000000D1 /* LaunchScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000006D /* LaunchScreen.swift */; };
 		AA000000000000000000012C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000010 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		AA0000000000000000000064 /* AppEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEntry.swift; sourceTree = "<group>"; };
 		AA0000000000000000000065 /* Brand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Brand.swift; sourceTree = "<group>"; };
-		AA0000000000000000000066 /* Wordmark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wordmark.swift; sourceTree = "<group>"; };
+		AA0000000000000000000066 /* Layouts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Layouts.swift; sourceTree = "<group>"; };
 		AA0000000000000000000067 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
-		AA0000000000000000000068 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
-		AA0000000000000000000069 /* AlertsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertsView.swift; sourceTree = "<group>"; };
-		AA000000000000000000006A /* SocialView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialView.swift; sourceTree = "<group>"; };
-		AA000000000000000000006B /* PlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayView.swift; sourceTree = "<group>"; };
-		AA000000000000000000006C /* AppTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTabBar.swift; sourceTree = "<group>"; };
-		AA000000000000000000006D /* LaunchScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchScreen.swift; sourceTree = "<group>"; };
 		AA0000000000000000000010 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AA0000000000000000000011 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		AA0000000000000000000009 /* Spino.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Spino.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0000000000000000000009 /* AimPoint.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AimPoint.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -50,34 +38,28 @@
 		AA0000000000000000000001 = {
 			isa = PBXGroup;
 			children = (
-				AA0000000000000000000002 /* Spino */,
+				AA0000000000000000000002 /* AimPoint */,
 				AA0000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		AA0000000000000000000002 /* Spino */ = {
+		AA0000000000000000000002 /* AimPoint */ = {
 			isa = PBXGroup;
 			children = (
 				AA0000000000000000000064 /* AppEntry.swift */,
 				AA0000000000000000000065 /* Brand.swift */,
-				AA0000000000000000000066 /* Wordmark.swift */,
+				AA0000000000000000000066 /* Layouts.swift */,
 				AA0000000000000000000067 /* RootView.swift */,
-				AA0000000000000000000068 /* HomeView.swift */,
-				AA0000000000000000000069 /* AlertsView.swift */,
-				AA000000000000000000006A /* SocialView.swift */,
-				AA000000000000000000006B /* PlayView.swift */,
-				AA000000000000000000006C /* AppTabBar.swift */,
-				AA000000000000000000006D /* LaunchScreen.swift */,
 				AA0000000000000000000010 /* Assets.xcassets */,
 				AA0000000000000000000011 /* Info.plist */,
 			);
-			path = Spino;
+			path = AimPoint;
 			sourceTree = "<group>";
 		};
 		AA0000000000000000000003 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				AA0000000000000000000009 /* Spino.app */,
+				AA0000000000000000000009 /* AimPoint.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -85,9 +67,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		AA0000000000000000000004 /* Spino */ = {
+		AA0000000000000000000004 /* AimPoint */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = AA000000000000000000000B /* Build configuration list for PBXNativeTarget "Spino" */;
+			buildConfigurationList = AA000000000000000000000B /* Build configuration list for PBXNativeTarget "AimPoint" */;
 			buildPhases = (
 				AA0000000000000000000006 /* Sources */,
 				AA0000000000000000000007 /* Frameworks */,
@@ -97,9 +79,9 @@
 			);
 			dependencies = (
 			);
-			name = Spino;
-			productName = Spino;
-			productReference = AA0000000000000000000009 /* Spino.app */;
+			name = AimPoint;
+			productName = AimPoint;
+			productReference = AA0000000000000000000009 /* AimPoint.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -117,7 +99,7 @@
 					};
 				};
 			};
-			buildConfigurationList = AA000000000000000000000A /* Build configuration list for PBXProject "Spino" */;
+			buildConfigurationList = AA000000000000000000000A /* Build configuration list for PBXProject "AimPoint" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -130,7 +112,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				AA0000000000000000000004 /* Spino */,
+				AA0000000000000000000004 /* AimPoint */,
 			);
 		};
 /* End PBXProject section */
@@ -153,14 +135,8 @@
 			files = (
 				AA00000000000000000000C8 /* AppEntry.swift in Sources */,
 				AA00000000000000000000C9 /* Brand.swift in Sources */,
-				AA00000000000000000000CA /* Wordmark.swift in Sources */,
+				AA00000000000000000000CA /* Layouts.swift in Sources */,
 				AA00000000000000000000CB /* RootView.swift in Sources */,
-				AA00000000000000000000CC /* HomeView.swift in Sources */,
-				AA00000000000000000000CD /* AlertsView.swift in Sources */,
-				AA00000000000000000000CE /* SocialView.swift in Sources */,
-				AA00000000000000000000CF /* PlayView.swift in Sources */,
-				AA00000000000000000000D0 /* AppTabBar.swift in Sources */,
-				AA00000000000000000000D1 /* LaunchScreen.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -239,14 +215,14 @@
 				DEVELOPMENT_ASSET_PATHS = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = Spino/Info.plist;
+				INFOPLIST_FILE = AimPoint/Info.plist;
 				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleDefault;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.uniquespino.development;
+				PRODUCT_BUNDLE_IDENTIFIER = com.neonrange.aimpoint;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -266,14 +242,14 @@
 				DEVELOPMENT_ASSET_PATHS = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = Spino/Info.plist;
+				INFOPLIST_FILE = AimPoint/Info.plist;
 				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleDefault;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.uniquespino.development;
+				PRODUCT_BUNDLE_IDENTIFIER = com.neonrange.aimpoint;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -286,7 +262,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		AA000000000000000000000A /* Build configuration list for PBXProject "Spino" */ = {
+		AA000000000000000000000A /* Build configuration list for PBXProject "AimPoint" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				AA000000000000000000000C /* Debug */,
@@ -295,7 +271,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		AA000000000000000000000B /* Build configuration list for PBXNativeTarget "Spino" */ = {
+		AA000000000000000000000B /* Build configuration list for PBXNativeTarget "AimPoint" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				AA000000000000000000000E /* Debug */,
