@@ -1,0 +1,138 @@
+name: Batch Image Resizer
+
+on:
+  workflow_dispatch:
+    inputs:
+      folder_number:
+        description: 'Target folder number (leave 0 to list all folders and exit)'
+        required: true
+        default: '0'
+        type: string
+      width:
+        description: 'Target Width (W)'
+        required: true
+        default: '1206'
+        type: string
+      height:
+        description: 'Target Height (H)'
+        required: true
+        default: '2622'
+        type: string
+      keep_aspect_ratio:
+        description: 'Keep aspect ratio?'
+        required: true
+        default: true
+        type: boolean
+      extension:
+        description: 'Target file extension'
+        required: true
+        default: 'webp'
+        type: choice
+        options:
+          - webp
+          - jpg
+          - png
+          - avif
+          - gif
+
+permissions:
+  contents: write
+
+jobs:
+  resize-images:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install ImageMagick & WebP support
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick webp
+
+      - name: Discover Folders & Resize Images
+        run: |
+          ROOT_DIR="."
+
+          # Find and sort immediate visible subfolders (excluding .git and .github)
+          mapfile -t FOLDERS < <(find "$ROOT_DIR" -mindepth 1 -maxdepth 1 -type d ! -name ".*" | sort)
+
+          if [ ${#FOLDERS[@]} -eq 0 ]; then
+            echo "❌ No subfolders found in repository root."
+            exit 1
+          fi
+
+          echo "### 📂 Available Subfolders" >> $GITHUB_STEP_SUMMARY
+          echo "| Number | Folder Name | Path |" >> $GITHUB_STEP_SUMMARY
+          echo "| :--- | :--- | :--- |" >> $GITHUB_STEP_SUMMARY
+
+          echo "Available Subfolders:"
+          for i in "${!FOLDERS[@]}"; do
+            NUM=$((i + 1))
+            FOLDER_NAME=$(basename "${FOLDERS[$i]}")
+            echo "  [$NUM] $FOLDER_NAME (${FOLDERS[$i]})"
+            echo "| **$NUM** | \`$FOLDER_NAME\` | \`${FOLDERS[$i]}\` |" >> $GITHUB_STEP_SUMMARY
+          done
+
+          SELECTED="${{ inputs.folder_number }}"
+
+          if [ "$SELECTED" == "0" ]; then
+            echo "ℹ️ Folder listing complete. Re-run the workflow with folder_number = 1 (or your desired folder number)."
+            exit 0
+          fi
+
+          if ! [[ "$SELECTED" =~ ^[0-9]+$ ]] || [ "$SELECTED" -lt 1 ] || [ "$SELECTED" -gt "${#FOLDERS[@]}" ]; then
+            echo "❌ Invalid selection: '$SELECTED'. Please choose a number between 1 and ${#FOLDERS[@]}."
+            exit 1
+          fi
+
+          TARGET_FOLDER="${FOLDERS[$((SELECTED - 1))]}"
+          W="${{ inputs.width }}"
+          H="${{ inputs.height }}"
+          EXT="${{ inputs.extension }}"
+          KEEP_AR="${{ inputs.keep_aspect_ratio }}"
+
+          if [ "$KEEP_AR" == "true" ]; then
+            GEOMETRY="${W}x${H}"
+          else
+            GEOMETRY="${W}x${H}!"
+          fi
+
+          OUTPUT_DIR="${TARGET_FOLDER}/${W}x${H}"
+          mkdir -p "$OUTPUT_DIR"
+
+          echo "✅ Selected Folder: $TARGET_FOLDER"
+          echo "📐 Geometry: $GEOMETRY (Keep Aspect Ratio: $KEEP_AR)"
+          echo "📁 Output Directory: $OUTPUT_DIR"
+
+          shopt -s nullglob nocaseglob
+          COUNT=0
+
+          for FILE in "$TARGET_FOLDER"/*.{jpg,jpeg,png,webp,gif,bmp,tiff}; do
+            [ -f "$FILE" ] || continue
+            
+            FILENAME=$(basename "$FILE")
+            NAME="${FILENAME%.*}"
+            OUT_FILE="${OUTPUT_DIR}/${NAME}_${W}x${H}.${EXT}"
+
+            echo "🔄 Converting: $FILENAME -> $(basename "$OUT_FILE")"
+            convert "$FILE" -resize "$GEOMETRY" "$OUT_FILE"
+            COUNT=$((COUNT + 1))
+          done
+
+          echo "🎉 Successfully processed $COUNT image(s)."
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "✅ **Processed $COUNT image(s)** into \`$OUTPUT_DIR\`." >> $GITHUB_STEP_SUMMARY
+
+      - name: Commit and push resized images
+        if: inputs.folder_number != '0'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add .
+          if git diff --staged --quiet; then
+            echo "No new changes to commit."
+          else
+            git commit -m "chore: resize images to ${{ inputs.width }}x${{ inputs.height }} (${{ inputs.extension }})"
+            git push
+          fi
