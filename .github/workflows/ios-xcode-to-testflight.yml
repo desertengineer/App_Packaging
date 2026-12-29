@@ -29,7 +29,7 @@ jobs:
           APP_PREFIX: ${{ inputs.app_prefix }}
           TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
           GENERIC_BUNDLE_ID: ${{ vars.GENERIC_BUNDLE_IDENTIFIER }}
-          GENERIC_DIR: ${{ vars.GENERIC_MONOREPO_DIRECTORY }}
+          GENERIC_DIR: ${{ vars.GENERIC_XCODE_PROJECT_DIRECTORY }}
           GENERIC_PROFILE_B64: ${{ secrets.GENERIC_APPLE_PROVISIONING_PROFILE_BASE64 }}
           GENERIC_SCHEME: ${{ vars.GENERIC_SCHEME }}
         run: |
