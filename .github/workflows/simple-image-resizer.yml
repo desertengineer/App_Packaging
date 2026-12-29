@@ -21,12 +21,12 @@ on:
       keep_aspect_ratio:
         description: 'Keep aspect ratio?'
         required: true
-        default: true
+        default: false
         type: boolean
       extension:
         description: 'Target file extension'
         required: true
-        default: 'webp'
+        default: 'png'
         type: choice
         options:
           - webp
