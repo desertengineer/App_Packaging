@@ -37,7 +37,7 @@ jobs:
           DIR_VAR="${APP_PREFIX}_DIR"
           PROFILE_VAR="${APP_PREFIX}_PROFILE_B64"
           SCHEME_VAR="${APP_PREFIX}_SCHEME"
-
+          echo BUNDLE_VAR
           TARGET_BUNDLE_ID="${!BUNDLE_VAR}"
           TARGET_DIR="${!DIR_VAR}"
           TARGET_PROFILE_B64="${!PROFILE_VAR}"
