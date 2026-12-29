@@ -52,13 +52,13 @@ jobs:
 
       - name: Discover Folders & Resize Images
         run: |
-          ROOT_DIR="."
+          ROOT_DIR="./2_Image_Workshop"
 
           # Find and sort immediate visible subfolders (excluding .git and .github)
           mapfile -t FOLDERS < <(find "$ROOT_DIR" -mindepth 1 -maxdepth 1 -type d ! -name ".*" | sort)
 
           if [ ${#FOLDERS[@]} -eq 0 ]; then
-            echo "❌ No subfolders found in repository root."
+            echo "❌ No subfolders found in $ROOT_DIR."
             exit 1
           fi
 
