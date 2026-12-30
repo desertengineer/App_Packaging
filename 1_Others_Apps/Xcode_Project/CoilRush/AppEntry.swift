@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct RoshamboApp: App {
+struct CoilRushApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()

@@ -6,7 +6,7 @@ workflows:
     environment:
       xcode: latest
       vars:
-        SCHEME: Roshambo
+        SCHEME: CoilRush
     scripts:
       - name: Show toolchain
         script: |
@@ -15,7 +15,7 @@ workflows:
       - name: Compile for the simulator, no signing
         script: |
           xcodebuild build \\
-            -project Roshambo.xcodeproj \\
+            -project CoilRush.xcodeproj \\
             -scheme "$SCHEME" \\
             -configuration Release \\
             -sdk iphonesimulator \\
