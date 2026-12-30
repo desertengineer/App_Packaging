@@ -6,7 +6,7 @@ workflows:
     environment:
       xcode: latest
       vars:
-        SCHEME: MoleMash
+        SCHEME: Roshambo
     scripts:
       - name: Show toolchain
         script: |
@@ -15,7 +15,7 @@ workflows:
       - name: Compile for the simulator, no signing
         script: |
           xcodebuild build \\
-            -project MoleMash.xcodeproj \\
+            -project Roshambo.xcodeproj \\
             -scheme "$SCHEME" \\
             -configuration Release \\
             -sdk iphonesimulator \\
