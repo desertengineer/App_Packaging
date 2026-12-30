@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "AA0000000000000000000004"
-               BuildableName = "AimPoint.app"
-               BlueprintName = "AimPoint"
-               ReferencedContainer = "container:AimPoint.xcodeproj">
+               BuildableName = "Roshambo.app"
+               BlueprintName = "Roshambo"
+               ReferencedContainer = "container:Roshambo.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -45,9 +45,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "AA0000000000000000000004"
-            BuildableName = "AimPoint.app"
-            BlueprintName = "AimPoint"
-            ReferencedContainer = "container:AimPoint.xcodeproj">
+            BuildableName = "Roshambo.app"
+            BlueprintName = "Roshambo"
+            ReferencedContainer = "container:Roshambo.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
